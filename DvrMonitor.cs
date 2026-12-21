@@ -161,13 +161,9 @@ internal sealed class DvrMonitor(
         // timings stay exact even if Jellyfin or the plugin restarted mid-recording.
         var scheduled = timer.StartDate.ToUniversalTime().AddSeconds(-timer.PrePaddingSeconds);
         var started = now;
-        try
+        if (BirthTime.Get(path) is DateTime created && created <= now && created >= scheduled.AddMinutes(-10))
         {
-            var created = File.GetCreationTimeUtc(path);
-            if (File.Exists(path) && created <= now && created >= scheduled.AddMinutes(-10)) started = created;
-        }
-        catch (IOException)
-        {
+            started = created;
         }
 
         using var db = Db();

@@ -67,4 +67,22 @@ public class CaptureTests
             """);
         Assert.Equal(0, Schema.Scalar(db, "SELECT count(*) FROM samples"));
     }
+
+    [Fact]
+    public void ReadsFileBirthTime()
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            var before = DateTime.UtcNow.AddSeconds(-5);
+            File.SetLastWriteTimeUtc(file, new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            var born = BirthTime.Get(file);
+            Assert.NotNull(born); // Linux temp filesystems (ext4, btrfs, tmpfs) record birth times
+            Assert.InRange(born.Value, before, DateTime.UtcNow.AddSeconds(1));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
 }

@@ -1,4 +1,6 @@
+using System.Buffers.Binary;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using Microsoft.Data.Sqlite;
 
@@ -152,4 +154,34 @@ public static class SampleMatcher
         o.TryGetPropertyValue(key, out var n) && n is not null
         && double.TryParse(n.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v)
         && double.IsFinite(v) ? v : null;
+}
+
+/// <summary>File birth time. .NET reports ctime/mtime on Linux, so ask the kernel via statx.</summary>
+public static partial class BirthTime
+{
+    private const int AtFdCwd = -100;
+    private const uint StatxBtime = 0x800;
+
+    [LibraryImport("libc", EntryPoint = "statx", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
+    private static partial int Statx(int dirfd, string path, int flags, uint mask, byte[] buffer);
+
+    /// <summary>UTC creation time, or null when the platform or filesystem does not record it.</summary>
+    public static DateTime? Get(string path)
+    {
+        if (!OperatingSystem.IsLinux()) return null;
+        try
+        {
+            var buffer = new byte[256];
+            if (Statx(AtFdCwd, path, 0, StatxBtime, buffer) != 0) return null;
+            // struct statx: stx_mask at 0, stx_btime {s64 tv_sec; u32 tv_nsec} at 80.
+            if ((BinaryPrimitives.ReadUInt32LittleEndian(buffer) & StatxBtime) == 0) return null;
+            var seconds = BinaryPrimitives.ReadInt64LittleEndian(buffer.AsSpan(80));
+            var nanos = BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(88));
+            return DateTime.UnixEpoch.AddSeconds(seconds).AddTicks(nanos / 100);
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+        {
+            return null;
+        }
+    }
 }
