@@ -43,7 +43,16 @@ internal sealed class DvrMonitor(
         public string? Channel { get; init; }
         public DateTime Started { get; init; }
         public bool Recovered { get; set; }
+
+        /// <summary>Last refresh that reported this recording as in progress.</summary>
+        public DateTime LastSeen { get; set; }
+
+        /// <summary>Absent from the latest refresh; stop sampling but don't finish yet.</summary>
+        public bool Missing { get; set; }
     }
+
+    // A single failed or inconsistent timer poll must not end a capture.
+    private static readonly TimeSpan FinishGrace = TimeSpan.FromSeconds(15);
 
     internal static string Iso(DateTime utc) =>
         utc.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'+00:00'", CultureInfo.InvariantCulture);
@@ -109,7 +118,8 @@ internal sealed class DvrMonitor(
                 Id = r.GetInt64(0), TimerId = r.GetString(1), Path = r.GetString(2),
                 Channel = r.IsDBNull(3) ? null : r.GetString(3),
                 Started = DateTime.Parse(r.GetString(4), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal),
-                Recovered = true
+                Recovered = true,
+                LastSeen = DateTime.UtcNow
             };
         }
     }
@@ -133,16 +143,23 @@ internal sealed class DvrMonitor(
             if (_active.TryGetValue(key, out var known))
             {
                 known.Recovered = false;
+                known.LastSeen = now;
+                known.Missing = false;
                 continue;
             }
 
-            _active[key] = Start(timer, path, now);
+            var started = Start(timer, path, now);
+            started.LastSeen = now;
+            _active[key] = started;
         }
 
         foreach (var (key, capture) in _active.Where(a => !current.Contains(a.Key)).ToList())
         {
+            capture.Missing = true;
+            if (now - capture.LastSeen < FinishGrace) continue;
             var timer = timers.FirstOrDefault(t => DvrId(t) == capture.TimerId);
-            Finish(capture, timer?.Status == RecordingStatus.Completed && !capture.Recovered, now);
+            // The recording ended when it was last seen in progress, not when the grace period expired.
+            Finish(capture, timer?.Status == RecordingStatus.Completed && !capture.Recovered, capture.LastSeen);
             _active.Remove(key);
         }
     }
@@ -208,17 +225,19 @@ internal sealed class DvrMonitor(
 
     private async Task Sample(DateTime now, CancellationToken ct)
     {
+        var sampling = _active.Values.Where(a => !a.Missing).ToList();
+        if (sampling.Count == 0) return;
         var hosts = (config.GetConfiguration("livetv") as LiveTvOptions)?.TunerHosts?
             .Where(h => string.Equals(h.Type, "hdhomerun", StringComparison.OrdinalIgnoreCase))
             .Select(h => h.Url).ToList() ?? [];
         var polls = await Task.WhenAll(hosts.Select(h => Poll(h, ct))).ConfigureAwait(false);
         var readings = polls.Where(p => p is not null).SelectMany(p => p!).ToList();
         var unreachable = polls.Any(p => p is null);
-        var perChannel = _active.Values.GroupBy(a => a.Channel ?? string.Empty).ToDictionary(g => g.Key, g => g.Count());
+        var perChannel = sampling.GroupBy(a => a.Channel ?? string.Empty).ToDictionary(g => g.Key, g => g.Count());
 
         using var db = Db();
         using var tx = db.BeginTransaction();
-        foreach (var capture in _active.Values)
+        foreach (var capture in sampling)
         {
             var t = (long)Math.Floor((now - capture.Started).TotalSeconds);
             if (t < 0) continue;

@@ -86,6 +86,12 @@ internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths
         return Task.CompletedTask;
     }
 
+    internal static bool ReplacementExists(string file)
+    {
+        var stem = Path.Combine(Path.GetDirectoryName(file)!, Path.GetFileNameWithoutExtension(file));
+        return new[] { ".mkv", ".mp4", ".m4v" }.Any(ext => File.Exists(stem + ext));
+    }
+
     private void Removed(object? sender, ItemChangeEventArgs args)
     {
         var item = args.Item;
@@ -94,6 +100,9 @@ internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths
         {
             // Reindexing or an inaccessible parent is not evidence of deletion.
             if (File.Exists(file) || !Directory.Exists(Path.GetDirectoryName(file))) return;
+            // A post-processor or compression may have replaced the .ts with a converted file.
+            // That isn't a deletion: keep the evidence so it can follow the new file.
+            if (ReplacementExists(file)) return;
             using var db = ReportStore.Open(paths, writable: true);
             if (db is null) return;
             using var cmd = db.CreateCommand();
