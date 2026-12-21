@@ -29,6 +29,10 @@ internal sealed class DvrMonitor(
     };
 
     private readonly Dictionary<string, Active> _active = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _missingPath = new(StringComparer.Ordinal);
+
+    private static string DvrId(TimerInfoDto timer) =>
+        string.IsNullOrEmpty(timer.ExternalId) ? timer.Id : timer.ExternalId;
     private DateTime _lastTimers = DateTime.MinValue, _lastLink = DateTime.MinValue, _lastWarning = DateTime.MinValue;
 
     private sealed class Active
@@ -46,6 +50,7 @@ internal sealed class DvrMonitor(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        logger.LogInformation("Recording Health signal capture started");
         try
         {
             Recover();
@@ -115,8 +120,15 @@ internal sealed class DvrMonitor(
         var current = new HashSet<string>(StringComparer.Ordinal);
         foreach (var timer in timers.Where(t => t.Status == RecordingStatus.InProgress))
         {
-            if (recordings.GetActiveRecordingPath(timer.Id) is not string path) continue;
-            var key = timer.Id + "|" + path;
+            // TimerInfoDto.Id is a hashed API id; the DVR tracks recordings by the raw ExternalId.
+            var timerId = DvrId(timer);
+            if (recordings.GetActiveRecordingPath(timerId) is not string path)
+            {
+                if (_missingPath.Add(timerId)) logger.LogWarning("Recording Health could not find the file for in-progress timer {Timer}", timer.Name);
+                continue;
+            }
+
+            var key = timerId + "|" + path;
             current.Add(key);
             if (_active.TryGetValue(key, out var known))
             {
@@ -129,7 +141,7 @@ internal sealed class DvrMonitor(
 
         foreach (var (key, capture) in _active.Where(a => !current.Contains(a.Key)).ToList())
         {
-            var timer = timers.FirstOrDefault(t => t.Id == capture.TimerId);
+            var timer = timers.FirstOrDefault(t => DvrId(t) == capture.TimerId);
             Finish(capture, timer?.Status == RecordingStatus.Completed && !capture.Recovered, now);
             _active.Remove(key);
         }
@@ -166,7 +178,7 @@ internal sealed class DvrMonitor(
             ON CONFLICT(timer_id, path) DO UPDATE SET status='recording', ended_at=NULL
             RETURNING capture_id, started_at
             """;
-        cmd.Parameters.AddWithValue("$timer", timer.Id);
+        cmd.Parameters.AddWithValue("$timer", DvrId(timer));
         cmd.Parameters.AddWithValue("$path", path);
         cmd.Parameters.AddWithValue("$title", (object?)timer.Name ?? DBNull.Value);
         cmd.Parameters.AddWithValue("$channel", (object?)number ?? DBNull.Value);
@@ -179,7 +191,7 @@ internal sealed class DvrMonitor(
         logger.LogInformation("Recording Health capturing signal for {Title} on channel {Channel}", timer.Name, number);
         return new Active
         {
-            Id = r.GetInt64(0), TimerId = timer.Id, Path = path, Channel = number,
+            Id = r.GetInt64(0), TimerId = DvrId(timer), Path = path, Channel = number,
             Started = DateTime.Parse(r.GetString(1), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal)
         };
     }
