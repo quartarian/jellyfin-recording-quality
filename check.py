@@ -80,7 +80,7 @@ with sync_playwright() as runner:
         'LiveTv/Timers': {Items:[{Name:"Test timer",Status:"InProgress"}]},
         'RecordingHealth/Tuners': [{device:1,tuners:[{resource:"tuner0",strength:78,quality:90,symbol:100,channel:"5.1"}]}],
         'RecordingHealth/Captures/1/Samples': [[0,90,90,100,3e6,0]],
-        'RecordingHealth/Captures/3/Samples': [[0,84,64,100,4e5,0]],
+        'RecordingHealth/Captures/3/Samples': [[0,84,64,0,4e5,0],[1,84,64,0,4e5,0],[2,84,64,100,4e5,0]],
         'RecordingHealth/Captures/2/Transport': {seconds:[[5,0,3,0]], gaps:[[6,2.5]]},
         'RecordingHealth/Captures/2/Samples': [[0,95,90,100,3e6,0],[5,80,60,62,3e6,0],[6,null,null,null,null,2]]
       })[path],
@@ -109,6 +109,13 @@ with sync_playwright() as runner:
     assert rows.count() == 3 and 'old.ts' in rows.first.inner_text()
     assert 'Live show' in rows.nth(1).inner_text() and 'Recording' in rows.nth(1).inner_text()
     assert 'Quiet show' in rows.last.inner_text() and 'Not analyzed' in rows.last.inner_text()
+    # Symbol quality reads 0 while the tuner locks on: shown as Tuning, never as a dip.
+    rows.last.click()
+    page.locator('[data-rh=detail] canvas').first.wait_for()
+    assert page.locator('.label b').nth(2).inner_text() == '100%'
+    page.locator('.plot').press('ArrowLeft')
+    assert page.locator('.label b').nth(2).inner_text() == 'Tuning'
+    back_to_list()
     assert summary_counts(page)['Total'] == 4
     mode.select_option('all')
     newest = page.locator('[data-rh=list] button').first

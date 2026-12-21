@@ -157,6 +157,9 @@ function drawReport(detail, record, saved, onChange) {
       else secMap.set(e[0], e);
     });
     const sampleMap = new Map();
+    // The tuner reports symbol quality 0 until it has locked onto a newly tuned channel.
+    const firstLock = samples ? (samples.find(r => r[5] === 0 && r[3] > 0) || [Infinity])[0] : Infinity;
+    const tuning = row => row[5] === 0 && row[0] < firstLock;
     if (samples) samples.forEach(row => sampleMap.set(row[0], row));
     const packetMap = new Map();
     const gaps = transport ? transport.gaps.filter(g => Array.isArray(g) && isFinite(g[0]) && isFinite(g[1])) : [];
@@ -198,7 +201,8 @@ function drawReport(detail, record, saved, onChange) {
         let label = 'No data';
         if (crow) {
           const st = crow[5];
-          if (st === 0 && crow[ln.idx] != null) label = Math.round(crow[ln.idx]) + '%';
+          if (tuning(crow)) label = 'Tuning';
+          else if (st === 0 && crow[ln.idx] != null) label = Math.round(crow[ln.idx]) + '%';
           else if (st === 2) label = 'Tuner uncertain';
           else if (st === 3) label = 'Tuner unreachable';
         }
@@ -208,7 +212,9 @@ function drawReport(detail, record, saved, onChange) {
           const s = row[0];
           if (s < viewStart || s >= viewEnd) return;
           const x1 = (s - .5 - viewStart) / span * W, x2 = (s + .5 - viewStart) / span * W;
-          if (row[5] === 0 && row[ln.idx] != null) {
+          if (tuning(row)) {
+            ctx.globalAlpha = .2; ctx.fillRect(x1, 0, x2 - x1, H); ctx.globalAlpha = 1;
+          } else if (row[5] === 0 && row[ln.idx] != null) {
             const y = H - 2 - row[ln.idx] / 100 * (H - 4);
             ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
           } else if (row[5] !== 0) {
@@ -422,7 +428,7 @@ function drawReport(detail, record, saved, onChange) {
     else {
       let worstSym = Infinity;
       if (samples) for (const r of samples) {
-        if (r[5] === 0 && r[3] != null && r[3] < worstSym) { worstSym = r[3]; initialCursor = r[0]; }
+        if (r[5] === 0 && r[3] != null && !tuning(r) && r[3] < worstSym) { worstSym = r[3]; initialCursor = r[0]; }
       }
     }
     cursor ??= initialCursor;

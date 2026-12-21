@@ -89,4 +89,21 @@ public class CaptureTests
             File.Delete(file);
         }
     }
+
+    [Fact]
+    public void UpgradeMarksCapturesThatReachedTheirScheduledEndCompleted()
+    {
+        using var db = new SqliteConnection("Data Source=:memory:;Foreign Keys=True");
+        db.Open();
+        Schema.Ensure(db);
+        Schema.Exec(db, """
+            INSERT INTO captures(capture_id,timer_id,path,scheduled_end,started_at,ended_at,status) VALUES
+              (1,'a','/a.ts','2026-12-21T08:30:00+00:00','2026-12-21T08:00:04+00:00','2026-12-21T08:29:57+00:00','interrupted'),
+              (2,'b','/b.ts','2026-12-21T08:30:00+00:00','2026-12-21T08:00:04+00:00','2026-12-21T08:10:00+00:00','interrupted');
+            PRAGMA user_version=4;
+            """);
+        Schema.Ensure(db);
+        Assert.Equal(1, Schema.Scalar(db, "SELECT count(*) FROM captures WHERE capture_id=1 AND status='completed'"));
+        Assert.Equal(1, Schema.Scalar(db, "SELECT count(*) FROM captures WHERE capture_id=2 AND status='interrupted'"));
+    }
 }

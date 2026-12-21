@@ -11,7 +11,10 @@ namespace Jellyfin.Plugin.RecordingHealth;
 /// <summary>Plugin database schema and upgrades.</summary>
 public static class Schema
 {
-    public const int Version = 4;
+    public const int Version = 5;
+
+    /// <summary>SQL for the scheduled end less a 90 s tolerance, in the stored timestamp format.</summary>
+    public const string ScheduledEndGrace = "strftime('%Y-%m-%dT%H:%M:%S+00:00', scheduled_end, '-90 seconds')";
 
     private const string V1 = """
         CREATE TABLE IF NOT EXISTS recordings(
@@ -114,6 +117,9 @@ public static class Schema
         CREATE INDEX jobs_by_priority ON jobs(status, priority DESC);
         """;
 
+    // Correct captures that ran to their scheduled end but were marked interrupted (plugin 0.3).
+    private const string V5 = "UPDATE captures SET status='completed' WHERE status='interrupted' AND ended_at >= " + ScheduledEndGrace + ";";
+
     /// <summary>Create or upgrade the schema. Safe to call on every open.</summary>
     public static void Ensure(SqliteConnection db)
     {
@@ -124,6 +130,7 @@ public static class Schema
         if (version < 2) Exec(db, V2, tx);
         if (version < 3) Exec(db, V3, tx);
         if (version < 4) Exec(db, V4, tx);
+        if (version < 5) Exec(db, V5, tx);
         Exec(db, "PRAGMA user_version=" + Version.ToString(CultureInfo.InvariantCulture), tx);
         tx.Commit();
         // WAL lets the dashboard read while the collector writes.

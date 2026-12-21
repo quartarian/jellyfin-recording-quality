@@ -81,10 +81,14 @@ public sealed class RecordingHealthController : ControllerBase
         cmd.CommandText = """
             SELECT c.capture_id, c.item_id, c.path, c.size, c.title, c.channel, c.channel_name,
                    c.started_at, c.ended_at, c.status, c.tuner, count(s.t), coalesce(sum(s.state = 0), 0),
-                   min(s.strength), min(s.quality), min(s.symbol), coalesce(sum(s.state = 0 AND s.symbol < 100), 0),
+                   min(s.strength), min(s.quality),
+                   -- Symbol quality reads 0 while a freshly tuned tuner acquires lock: ignore until first lock.
+                   min(CASE WHEN s.t >= f.first THEN s.symbol END),
+                   coalesce(sum(s.state = 0 AND s.symbol < 100 AND s.t >= f.first), 0),
                    t.state, t.tei, t.continuity, t.sync_losses, t.gap_seconds, t.position, t.live,
                    (SELECT j.status FROM jobs j WHERE j.item_id = c.item_id AND j.kind = 'decode')
             FROM captures c LEFT JOIN samples s USING(capture_id) LEFT JOIN transport t USING(capture_id)
+              LEFT JOIN (SELECT capture_id, min(t) AS first FROM samples WHERE state = 0 AND symbol > 0 GROUP BY capture_id) f USING(capture_id)
             GROUP BY c.capture_id ORDER BY c.started_at DESC, c.capture_id DESC
             """;
         using var r = cmd.ExecuteReader();

@@ -285,7 +285,9 @@ internal sealed partial class DvrMonitor(
         // A capture recovered after downtime ends at its last reading, not at discovery time.
         cmd.CommandText = capture.Recovered
             ? "UPDATE captures SET status='interrupted', ended_at=coalesce(strftime('%Y-%m-%dT%H:%M:%S+00:00', started_at, '+' || ((SELECT max(t) FROM samples WHERE capture_id=$id) + 1) || ' seconds'), $now) WHERE capture_id=$id"
-            : "UPDATE captures SET status=$status, ended_at=$now WHERE capture_id=$id";
+            // Jellyfin drops completed timers from its list, so a recording that ran to its
+            // scheduled end counts as completed even when its timer can no longer be found.
+            : "UPDATE captures SET ended_at=$now, status=CASE WHEN $status='completed' OR $now >= " + Schema.ScheduledEndGrace + " THEN 'completed' ELSE 'interrupted' END WHERE capture_id=$id";
         cmd.Parameters.AddWithValue("$id", capture.Id);
         cmd.Parameters.AddWithValue("$now", Iso(now));
         cmd.Parameters.AddWithValue("$status", completed ? "completed" : "interrupted");

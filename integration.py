@@ -108,7 +108,7 @@ try:
         copy.write_bytes(subprocess.check_output(['docker','exec',container,'sh','-c',
             'cd /config/data/recording-health && cat reports.db']))
         with sqlite3.connect(copy) as db:
-            assert db.execute('PRAGMA user_version').fetchone()==(4,)
+            assert db.execute('PRAGMA user_version').fetchone()==(5,)
             db.execute("PRAGMA journal_mode=DELETE")
             db.execute("INSERT INTO captures(capture_id,timer_id,path,title,channel,started_at,ended_at,status,tuner) "
                        "VALUES(4,'t','/media/sample.ts','Sample','3.1','2026-01-01T23:30:00+00:00','2026-01-01T23:30:10+00:00','completed','tuner0')")
