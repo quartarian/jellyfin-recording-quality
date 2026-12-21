@@ -38,11 +38,18 @@ with sync_playwright() as runner:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.add_init_script("""window.ApiClient = {
-      getUrl: (path, query) => path,
+      getUrl: (path, query) => query?.packets ? 'packets' : path,
+      serverId: () => 'testserver',
+      getImageUrl: id => 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>',
       getJSON: async path => path === 'LiveTv/Timers' ?
         {Items:[{Name:"Test timer",Status:"InProgress"}]} :
         [{device:1,tuners:[{resource:"tuner0",strength:78,quality:90,symbol:100,channel:"5.1"}]}],
-      ajax: async () => ''
+      ajax: async req => req.url === 'packets' ? '' : [
+        {path:'old.ts',size:1,duration_s:30,minutes:1,video_damaged_seconds:2,audio_checked:true,
+         recorded_at:'2025-02-13T12:00:00Z',date_source:'created'},
+        {path:'new.ts',size:2,duration_s:30,minutes:1,video_damaged_seconds:0,audio_checked:true,
+         recorded_at:'2026-02-13T12:00:00Z',date_source:'timer',item_id:'a'.repeat(32)}
+      ].map(r=>JSON.stringify(r)).join('\\n')
     }""")
     dashboard = ROOT / "dashboard.html"
     if not dashboard.exists():
@@ -53,8 +60,14 @@ with sync_playwright() as runner:
     page.set_default_timeout(3000)
     page.get_by_text("Test timer", exact=False).first.wait_for()
     assert '78' in page.locator('[data-rh=tuners]').inner_text()
+    newest = page.locator('[data-rh=list] button').first
+    newest.locator('.healthy').wait_for()
+    assert 'new.ts' in newest.inner_text() and '2026' in newest.inner_text()
+    assert 'Estimated' in page.locator('[data-rh=list] button').last.inner_text()
+    newest.click()
+    assert page.locator('a.media-link:has(img)').get_attribute('href') == '#/details?id=' + 'a'*32 + '&serverId=testserver'
     page.locator('[data-rh=files]').set_input_files([str(f) for f in fixture_files()])
-    page.locator('[data-rh=list] button').first.wait_for()
+    page.locator('[data-rh=list] button').filter(has_text='Testorama').wait_for()
     print(page.locator('[data-rh=summary]').inner_text())
     assert summary_counts(page) == {"Total": 2, "With issues": 1, "Partial": 0, "Suspected gaps": 1}
     page.locator('[data-rh=search]').fill("Testorama")

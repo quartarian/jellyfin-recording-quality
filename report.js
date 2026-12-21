@@ -3,6 +3,19 @@ function drawReport(detail, record, saved, onChange) {
   el.textContent = '';
   const h2 = document.createElement('h2'); h2.textContent = record.title || ''; el.appendChild(h2);
   const pp = document.createElement('p'); pp.textContent = record.path || ''; el.appendChild(pp);
+  if (record.dateLabel) {
+    const dt = document.createElement('p'); dt.textContent = record.dateLabel; el.appendChild(dt);
+  }
+  // Single anchor wraps thumbnail + link text; textContent only (Jellyfin
+  // translates dollar-brace strings), image hides itself on load error.
+  if (record.mediaUrl && record.imageUrl) {
+    const link = document.createElement('a'); link.href = record.mediaUrl;
+    link.className = 'media-link';
+    const img = document.createElement('img'); img.src = record.imageUrl; img.alt = '';
+    img.addEventListener('error', () => { img.hidden = true; });
+    const txt = document.createElement('span'); txt.textContent = 'View in Jellyfin';
+    link.appendChild(img); link.appendChild(txt); el.appendChild(link);
+  }
   const note = document.createElement('p'); note.textContent = 'Historical scan report. No HDHomeRun signal history. Timing is approximate.'; el.appendChild(note);
   const cards = document.createElement('div'); cards.className = 'cards'; el.appendChild(cards);
   function card(b, s) { const a = document.createElement('article'); const bb = document.createElement('b'); bb.textContent = b; const sm = document.createElement('small'); sm.textContent = s; a.appendChild(bb); a.appendChild(sm); cards.appendChild(a); }
@@ -19,7 +32,7 @@ function drawReport(detail, record, saved, onChange) {
   const complete = d && !d.error && !d.incomplete && !d.ffmpeg_exit;
   if (complete) {
     const dur = num(d.duration_s) || 0;
-    card('Picture Grade', record.grade || '—');
+    card('Picture', record.grade === 'No picture errors' ? '✓ Healthy' : record.grade || '—');
     card('Duration', fmt(dur));
     card('Video Damaged', (num(d.video_damaged_seconds) != null ? num(d.video_damaged_seconds) + 's' : '—'));
     card('Sound', d.audio_checked ? (num(d.audio_damaged_seconds) != null ? num(d.audio_damaged_seconds) + 's affected' : '—') : 'Unavailable');

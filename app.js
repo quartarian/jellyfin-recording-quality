@@ -36,6 +36,7 @@ function initHealth(root, api) {
     return gradeRecord(d) === 'Unknown' || !d.audio_checked;
   }
 
+  const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle:'medium', timeStyle:'short'});
   function mergeRecords(decodeRows, transportRows) {
     var map = {};
     var i, r, key;
@@ -58,15 +59,20 @@ function initHealth(root, api) {
       rec.grade = gradeRecord(rec.d);
       rec.issues = hasIssues(rec.d, rec.p);
       rec.partial = isPartial(rec.d);
+      const info = rec.d || rec.p;
+      const date = Date.parse(info.recorded_at);
+      if (Number.isFinite(date)) {
+        rec.recorded = new Date(date);
+        rec.dateLabel = (info.date_source === 'created' ? 'Estimated · ' : 'Recorded · ') +
+          dateFormat.format(rec.recorded);
+      }
+      if (source === 'server' && /^[a-f0-9]{32}$/i.test(info.item_id) && api?.serverId && api.getImageUrl) {
+        rec.mediaUrl = '#/details?id=' + info.item_id + '&serverId=' + encodeURIComponent(api.serverId());
+        rec.imageUrl = api.getImageUrl(info.item_id, {type:'Primary', maxWidth:480, quality:85});
+      }
       records.push(rec);
     }
-    var order = ['Severe', 'Heavy', 'Moderate', 'Minor', 'No picture errors', 'Unknown'];
-    records.sort(function(a, b) {
-      var ai = order.indexOf(a.grade), bi = order.indexOf(b.grade);
-      if (ai === -1) ai = order.length;
-      if (bi === -1) bi = order.length;
-      return ai - bi;
-    });
+    records.sort((a,b) => (b.recorded?.getTime() ?? -Infinity) - (a.recorded?.getTime() ?? -Infinity));
     return records;
   }
 
@@ -137,8 +143,19 @@ function initHealth(root, api) {
       var sp = document.createElement('span');
       sp.textContent = rec.title;
       btn.appendChild(sp);
+      const time = document.createElement('time');
+      if (rec.recorded) time.dateTime = rec.recorded.toISOString();
+      time.textContent = rec.dateLabel || 'Date unknown';
+      btn.appendChild(time);
       var bg = document.createElement('b');
-      bg.textContent = rec.grade;
+      if (rec.grade === 'No picture errors' && !rec.issues && !rec.partial) {
+        bg.textContent = '✓';
+        bg.className = 'healthy';
+        bg.title = 'No errors detected in completed checks';
+        bg.setAttribute('aria-label', bg.title);
+      } else {
+        bg.textContent = rec.grade === 'No picture errors' ? (rec.partial ? 'Partial' : '') : rec.grade;
+      }
       btn.appendChild(bg);
       if (rec.d && (rec.d.audio_damaged_seconds || 0) > 0) {
         var si = document.createElement('small');
@@ -269,7 +286,7 @@ function initHealth(root, api) {
       setText('status', 'Local-only preview \u2013 live data unavailable.');
       return;
     }
-    setText('status', 'Loading archive\u2026');
+    setText('status', 'Loading reports…');
     var p1 = api.ajax({ type: 'GET', url: api.getUrl('RecordingHealth/Reports', { packets: false }), dataType: 'text' });
     var p2 = api.ajax({ type: 'GET', url: api.getUrl('RecordingHealth/Reports', { packets: true }), dataType: 'text' });
     Promise.all([p1, p2]).then(function(results) {
@@ -284,18 +301,18 @@ function initHealth(root, api) {
       var allTransport = d1.transportRows.concat(d2.transportRows);
       var totalMalformed = d1.malformed + d2.malformed;
       if (!allDecode.length && !allTransport.length) {
-        setText('status', 'No server reports. Open local scan files or add JSONL snapshots to the server data folder.');
+        setText('status', 'No server reports. Import scan files with migrate.py or open a local snapshot.');
         allRecords = [];
         restoreView(history.state?.recordingHealth);
         return;
       }
       allRecords = mergeRecords(allDecode, allTransport);
-      var statusParts = ['Archive loaded'];
+      var statusParts = ['Reports loaded'];
       if (totalMalformed > 0) statusParts.push(totalMalformed + ' malformed entries skipped');
       setText('status', statusParts.join(', ') + '.');
       restoreView(history.state?.recordingHealth);
     }).catch(function(err) {
-      if (generation === archiveGen) setText('status', 'Could not refresh server snapshot. Check administrator access and file size.');
+      if (generation === archiveGen) setText('status', 'Could not refresh reports. Check administrator access and the plugin database.');
     });
   }
 

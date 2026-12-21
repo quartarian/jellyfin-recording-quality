@@ -50,7 +50,6 @@ public sealed class Plugin : BasePlugin<HealthConfig>, IHasWebPages
 public sealed class RecordingHealthController : ControllerBase
 {
     private static readonly HttpClient _httpClient = CreateHttpClient();
-    private const long MaxReportBytes = 32L * 1024 * 1024;
     private const int MaxStatusBytes = 128 * 1024;
 
     private readonly IApplicationPaths _paths;
@@ -65,24 +64,11 @@ public sealed class RecordingHealthController : ControllerBase
     [HttpGet("Reports")]
     public IActionResult GetReports([FromQuery] bool packets = false)
     {
-        var fileName = packets ? "dvr_raw.jsonl" : "dvr_results.jsonl";
-        var filePath = Path.Combine(_paths.DataPath, "recording-health", fileName);
-
-        if (!System.IO.File.Exists(filePath))
-        {
-            return NoContent();
-        }
-
-        var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
-
-        if (stream.Length > MaxReportBytes)
-        {
-            stream.Dispose();
-            return StatusCode(413);
-        }
-
         Response.Headers.CacheControl = "no-store";
-        return File(stream, "text/plain; charset=utf-8");
+        using var db = ReportStore.Open(_paths, writable: false);
+        if (db is null) return NoContent();
+        var text = ReportStore.Read(db, packets);
+        return text.Length == 0 ? NoContent() : Content(text, "text/plain; charset=utf-8");
     }
 
     [HttpGet("Tuners")]

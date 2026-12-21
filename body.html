@@ -29,6 +29,10 @@
 .rh .list button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center}
 .rh .list button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rh .list button b{margin-left:.5rem;white-space:nowrap}
+.rh .list time{color:#a8bdd6;font-size:.82rem}
+.rh .list button b.healthy{color:#3ddc84;font-size:1.15rem}
+.rh .media-link{display:inline-flex;flex-direction:column;gap:.45rem;color:#6fddff;max-width:100%}
+.rh .media-link img{max-width:100%;width:320px;max-height:190px;object-fit:contain;object-position:left;border-radius:.5rem}
 .rh .paging{display:flex;gap:.5rem;align-items:center}
 .rh .paging span{color:#6b8bb5;font-size:.88rem}
 .rh .detail{background:#0f1729;border:1px solid #1e2d45;border-radius:10px;padding:1rem;margin-bottom:1rem}
@@ -75,9 +79,12 @@
 <div data-rh="tuners" class="grid"></div>
 </section>
 <section>
-<h2>Historical scan reports</h2>
-<p style="color:#6b8bb5;font-size:.88rem;margin:0 0 .75rem">Historical files may since have moved or been deleted.</p>
+<h2>Recording overview</h2>
 <div data-rh="summary" class="grid"></div>
+</section>
+<section>
+<h2>Recordings</h2>
+<p>Newest first. Estimated dates use Jellyfin’s item creation time.</p>
 <div class="controls">
 <input data-rh="search" type="search" placeholder="Search…" aria-label="Search">
 <select data-rh="filter" aria-label="Filter">
