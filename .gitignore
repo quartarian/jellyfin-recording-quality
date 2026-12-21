@@ -1,0 +1,9 @@
+bin/
+obj/
+dashboard.html
+*.zip
+*.dll
+__pycache__/
+.venv/
+*.jsonl
+!tests/fixtures/*.jsonl

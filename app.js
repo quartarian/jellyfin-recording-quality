@@ -1,0 +1,426 @@
+function initHealth(root, api) {
+  var liveTimer = null, liveGen = 0, allRecords = [], filtered = [], page = 0, perPage = 8;
+  var $ = function(sel) { return root.querySelector('[data-rh="' + sel + '"]'); };
+  let archiveGen = 0;
+  var setText = function(sel, txt) { var el = $(sel); if (el) el.textContent = txt; };
+  var basename = function(p) { return p ? p.replace(/\\/g, '/').replace(/\/+$/, '').split('/').pop() || p : ''; };
+
+  function gradeRecord(d) {
+    if (!d || d.incomplete || d.error || d.ffmpeg_exit || !d.minutes) return 'Unknown';
+    var pct = d.minutes > 0 ? (d.minutes_heavy / d.minutes) * 100 : 0;
+    var pp = d.patched_pct || 0;
+    var dmgPct = d.minutes > 0 ? (d.minutes_damaged / d.minutes) * 100 : 0;
+    var lr = d.longest_damaged_run_s || 0;
+    if (pct >= 20 || pp >= 2) return 'Severe';
+    if (pct >= 5 || pp >= 0.5 || lr >= 30) return 'Heavy';
+    if ((d.minutes_heavy || 0) > 0 || pp >= 0.05 || dmgPct >= 25) return 'Moderate';
+    if (d.minutes_damaged || d.video_damaged_seconds || pp > 0) return 'Minor';
+    return 'No picture errors';
+  }
+
+  function hasIssues(d, p) {
+    if (!d && !p) return false;
+    if (d) {
+      if ((d.video_damaged_seconds || 0) > 0 || (d.audio_damaged_seconds || 0) > 0) return true;
+      if ((d.minutes_damaged || 0) > 0 || (d.minutes_heavy || 0) > 0) return true;
+      if ((d.patched_pct || 0) > 0) return true;
+    }
+    if (p) {
+      if ((p.tei || 0) > 0 || (p.cc_errors || 0) > 0 || (p.dropout_s || 0) > 0 || (p.resyncs || 0) > 0) return true;
+    }
+    return false;
+  }
+
+  function isPartial(d) {
+    return gradeRecord(d) === 'Unknown' || !d.audio_checked;
+  }
+
+  function mergeRecords(decodeRows, transportRows) {
+    var map = {};
+    var i, r, key;
+    for (i = 0; i < decodeRows.length; i++) {
+      r = decodeRows[i];
+      key = r.path + '|' + (r.size || 0);
+      if (!map[key]) map[key] = { title: basename(r.path), path: r.path, d: null, p: null, grade: '', issues: false, partial: false };
+      map[key].d = r;
+    }
+    for (i = 0; i < transportRows.length; i++) {
+      r = transportRows[i];
+      key = r.path + '|' + (r.bytes || 0);
+      if (!map[key]) map[key] = { title: basename(r.path), path: r.path, d: null, p: null, grade: '', issues: false, partial: false };
+      map[key].p = r;
+    }
+    var records = [];
+    var keys = Object.keys(map);
+    for (i = 0; i < keys.length; i++) {
+      var rec = map[keys[i]];
+      rec.grade = gradeRecord(rec.d);
+      rec.issues = hasIssues(rec.d, rec.p);
+      rec.partial = isPartial(rec.d);
+      records.push(rec);
+    }
+    var order = ['Severe', 'Heavy', 'Moderate', 'Minor', 'No picture errors', 'Unknown'];
+    records.sort(function(a, b) {
+      var ai = order.indexOf(a.grade), bi = order.indexOf(b.grade);
+      if (ai === -1) ai = order.length;
+      if (bi === -1) bi = order.length;
+      return ai - bi;
+    });
+    return records;
+  }
+
+  function parseJsonLines(text) {
+    var decodeRows = [], transportRows = [], malformed = 0;
+    if (!text) return { decodeRows: decodeRows, transportRows: transportRows, malformed: malformed };
+    var lines = text.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      try {
+        var obj = JSON.parse(line);
+        if (typeof obj.path !== 'string' || !obj.path || !Number.isFinite(obj.duration_s) || obj.duration_s < 0) { malformed++; continue; }
+        if (Number.isSafeInteger(obj.bytes) && Number.isSafeInteger(obj.packets)) {
+          transportRows.push(obj);
+        } else if (Number.isSafeInteger(obj.size) && Number.isFinite(obj.video_damaged_seconds)
+          && (!obj.damage_map || (Array.isArray(obj.damage_map) && obj.damage_map.every(row =>
+            Array.isArray(row) && row.length >= 4 && row.every(Number.isFinite))))) {
+          decodeRows.push(obj);
+        } else {
+          malformed++;
+        }
+      } catch (e) { malformed++; }
+    }
+    return { decodeRows: decodeRows, transportRows: transportRows, malformed: malformed };
+  }
+
+  function renderSummary() {
+    var el = $('summary');
+    if (!el) return;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var total = allRecords.length;
+    var issues = 0, partial = 0, gaps = 0;
+    for (var i = 0; i < allRecords.length; i++) {
+      if (allRecords[i].issues) issues++;
+      if (allRecords[i].partial) partial++;
+      if (allRecords[i].p && (allRecords[i].p.dropout_s || 0) > 0) gaps++;
+    }
+    var stats = [
+      { n: total, l: 'Total' },
+      { n: issues, l: 'With issues' },
+      { n: partial, l: 'Partial' },
+      { n: gaps, l: 'Suspected gaps' }
+    ];
+    for (var j = 0; j < stats.length; j++) {
+      var art = document.createElement('article');
+      var b = document.createElement('b');
+      b.textContent = String(stats[j].n);
+      var sm = document.createElement('small');
+      sm.textContent = stats[j].l;
+      art.appendChild(b);
+      art.appendChild(sm);
+      el.appendChild(art);
+    }
+  }
+
+  function renderList() {
+    var el = $('list');
+    if (!el) return;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    if (!filtered.length) el.textContent = 'No matching reports.';
+    var start = page * perPage;
+    var end = Math.min(start + perPage, filtered.length);
+    for (var i = start; i < end; i++) {
+      var rec = filtered[i];
+      var btn = document.createElement('button');
+      btn.setAttribute('data-idx', String(i));
+      var sp = document.createElement('span');
+      sp.textContent = rec.title;
+      btn.appendChild(sp);
+      var bg = document.createElement('b');
+      bg.textContent = rec.grade;
+      btn.appendChild(bg);
+      if (rec.d && (rec.d.audio_damaged_seconds || 0) > 0) {
+        var si = document.createElement('small');
+        si.textContent = 'Audio';
+        btn.appendChild(si);
+      }
+      if (hasIssues(null, rec.p)) {
+        var ti = document.createElement('small');
+        ti.textContent = rec.p.dropout_s ? 'Gap' : 'Transport';
+        btn.appendChild(ti);
+      }
+      btn.addEventListener('click', onRowClick);
+      el.appendChild(btn);
+    }
+    updatePagination();
+  }
+
+  function onRowClick(e) {
+    var btn = e.currentTarget;
+    var idx = parseInt(btn.getAttribute('data-idx'), 10);
+    var rec = filtered[idx];
+    if (!rec) return;
+    var det = $('detail');
+    if (det) {
+      det.removeAttribute('hidden');
+      if (typeof drawReport === 'function') drawReport(det, rec);
+      det.focus();
+      det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function updatePagination() {
+    var totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+    var pageLabel = $('page');
+    if (pageLabel) pageLabel.textContent = (page + 1) + ' / ' + totalPages;
+    var back = $('back');
+    if (back) back.disabled = page <= 0;
+    var more = $('more');
+    if (more) more.disabled = page >= totalPages - 1;
+  }
+
+  function applyFilter() {
+    var searchEl = $('search');
+    var filterEl = $('filter');
+    var q = searchEl ? searchEl.value.toLowerCase() : '';
+    var mode = filterEl ? filterEl.value : 'all';
+    filtered = allRecords.filter(function(r) {
+      if (q && r.path.toLowerCase().indexOf(q) === -1) return false;
+      if (mode === 'issues' && !r.issues) return false;
+      if (mode === 'partial' && !r.partial) return false;
+      return true;
+    });
+    page = 0;
+    renderSummary();
+    renderList();
+    var det = $('detail');
+    if (det) det.setAttribute('hidden', '');
+  }
+
+  function loadArchive() {
+    const generation = ++archiveGen;
+    if (!api) {
+      setText('status', 'Local-only preview \u2013 live data unavailable.');
+      return;
+    }
+    setText('status', 'Loading archive\u2026');
+    var p1 = api.ajax({ type: 'GET', url: api.getUrl('RecordingHealth/Reports', { packets: false }), dataType: 'text' });
+    var p2 = api.ajax({ type: 'GET', url: api.getUrl('RecordingHealth/Reports', { packets: true }), dataType: 'text' });
+    Promise.all([p1, p2]).then(function(results) {
+      if (generation !== archiveGen) return;
+      var d1 = parseJsonLines(results[0]);
+      var d2 = parseJsonLines(results[1]);
+      var allDecode = d1.decodeRows.concat(d2.decodeRows);
+      var allTransport = d1.transportRows.concat(d2.transportRows);
+      var totalMalformed = d1.malformed + d2.malformed;
+      if (!allDecode.length && !allTransport.length) {
+        setText('status', 'No server reports. Open local scan files or add JSONL snapshots to the server data folder.');
+        allRecords = [];
+        applyFilter();
+        return;
+      }
+      allRecords = mergeRecords(allDecode, allTransport);
+      var statusParts = ['Archive loaded'];
+      if (totalMalformed > 0) statusParts.push(totalMalformed + ' malformed entries skipped');
+      setText('status', statusParts.join(', ') + '.');
+      applyFilter();
+    }).catch(function(err) {
+      if (generation === archiveGen) setText('status', 'Could not refresh server snapshot. Check administrator access and file size.');
+    });
+  }
+
+  function loadFiles(files) {
+    if (!files || !files.length) return;
+    const generation = ++archiveGen;
+    var maxSize = 32 * 1024 * 1024;
+    var promises = [];
+    var names = [];
+    for (var i = 0; i < files.length; i++) {
+      if (files[i].size > maxSize) {
+        names.push(files[i].name + ' (exceeds 32 MiB, skipped)');
+        continue;
+      }
+      names.push(files[i].name);
+      promises.push(files[i].text());
+    }
+    Promise.all(promises).then(function(texts) {
+      if (generation !== archiveGen) return;
+      var allDecode = [], allTransport = [], totalMalformed = 0;
+      for (var j = 0; j < texts.length; j++) {
+        var parsed = parseJsonLines(texts[j]);
+        allDecode = allDecode.concat(parsed.decodeRows);
+        allTransport = allTransport.concat(parsed.transportRows);
+        totalMalformed += parsed.malformed;
+      }
+      if (!allDecode.length && !allTransport.length) {
+        setText('status', 'No valid JSON Lines data in selected files.');
+        allRecords = [];
+        applyFilter();
+        return;
+      }
+      allRecords = mergeRecords(allDecode, allTransport);
+      var statusParts = ['Loaded from: ' + names.join(', ')];
+      if (totalMalformed > 0) statusParts.push(totalMalformed + ' malformed entries skipped');
+      setText('status', statusParts.join(', ') + '.');
+      applyFilter();
+    }).catch(function(err) {
+      if (generation === archiveGen) setText('status', 'Could not open selected scan files.');
+    });
+  }
+
+  function refreshLive() {
+    if (!api) {
+      var activeEl = $('active');
+      if (activeEl) activeEl.textContent = 'Live data unavailable in standalone preview.';
+      var tunersEl = $('tuners');
+      if (tunersEl) tunersEl.textContent = 'Live data unavailable in standalone preview.';
+      return;
+    }
+    var gen = ++liveGen;
+    var p1 = api.getJSON(api.getUrl('LiveTv/Timers'));
+    var p2 = api.getJSON(api.getUrl('RecordingHealth/Tuners'));
+    Promise.all([p1, p2]).then(function(results) {
+      if (gen !== liveGen) return;
+      var timers = results[0];
+      var activeEl = $('active');
+      if (activeEl) {
+        while (activeEl.firstChild) activeEl.removeChild(activeEl.firstChild);
+        var items = timers && timers.Items ? timers.Items : [];
+        var inProgress = items.filter(function(t) { return t.Status === 'InProgress'; });
+        if (!inProgress.length) {
+          var em = document.createElement('em');
+          em.textContent = 'No active recordings.';
+          activeEl.appendChild(em);
+        } else {
+          for (var i = 0; i < inProgress.length; i++) {
+            var li = document.createElement('li');
+            li.textContent = inProgress[i].Name || 'Unknown';
+            activeEl.appendChild(li);
+          }
+        }
+      }
+      var tuners = results[1];
+      var tunersEl = $('tuners');
+      if (tunersEl) {
+        while (tunersEl.firstChild) tunersEl.removeChild(tunersEl.firstChild);
+        if (!tuners || !tuners.length) {
+          var em2 = document.createElement('em');
+          em2.textContent = 'No tuner data available.';
+          tunersEl.appendChild(em2);
+          return;
+        }
+        for (var j = 0; j < tuners.length; j++) {
+          var dev = tuners[j];
+          var card = document.createElement('article');
+          var b = document.createElement('b');
+          b.textContent = 'HDHomeRun ' + dev.device;
+          card.appendChild(b);
+          if (dev.offline) {
+            var off = document.createElement('small');
+            off.textContent = 'Offline';
+            card.appendChild(off);
+            tunersEl.appendChild(card);
+            continue;
+          }
+          var tunersArr = dev.tuners || [];
+          if (!tunersArr.length) {
+            var noT = document.createElement('small');
+            noT.textContent = 'No tuners';
+            card.appendChild(noT);
+            tunersEl.appendChild(card);
+            continue;
+          }
+          for (var k = 0; k < tunersArr.length; k++) {
+            var t = tunersArr[k];
+            var line = document.createElement('small');
+            var parts = [];
+            parts.push(t.resource);
+            if (t.name) parts.push(t.name);
+            parts.push(t.channel != null ? 'Ch ' + t.channel : 'No channel reported');
+            parts.push(t.strength != null ? 'Strength: ' + t.strength + '%' : 'Strength: n/a');
+            parts.push(t.quality != null ? 'Quality: ' + t.quality + '%' : 'Quality: n/a');
+            parts.push(t.symbol != null ? 'Symbols: ' + t.symbol + '%' : 'Symbols: n/a');
+            if (t.rate != null) parts.push('Rate: ' + (t.rate / 1e6).toFixed(1) + ' Mbps');
+            line.textContent = parts.join(' | ');
+            card.appendChild(line);
+          }
+          tunersEl.appendChild(card);
+        }
+      }
+    }).catch(function(err) {
+      if (gen !== liveGen) return;
+      setText('active', 'Live data error: ' + (err && err.message ? err.message : String(err)));
+      setText('tuners', 'Live data error.');
+    }).finally(function() {
+      if (gen === liveGen && root.isConnected) liveTimer = setTimeout(refreshLive, 5000);
+    });
+  }
+
+  function startPolling() {
+    stopPolling();
+    refreshLive();
+  }
+
+  function stopPolling() {
+    if (liveTimer !== null) {
+      clearTimeout(liveTimer);
+      liveTimer = null;
+    }
+    liveGen++;
+  }
+
+  function onPageshow(e) {
+    startPolling();
+    loadArchive();
+  }
+
+  function onPagehide() {
+    stopPolling();
+    archiveGen++;
+  }
+
+  root.addEventListener('pageshow', onPageshow);
+  root.addEventListener('pagehide', onPagehide);
+
+  var refreshBtn = $('refresh');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', function() {
+      startPolling();
+      loadArchive();
+    });
+  }
+
+  var filesInput = $('files');
+  if (filesInput) {
+    filesInput.addEventListener('change', function() {
+      loadFiles(filesInput.files);
+    });
+  }
+
+  var searchInput = $('search');
+  if (searchInput) {
+    searchInput.addEventListener('input', applyFilter);
+  }
+
+  var filterSelect = $('filter');
+  if (filterSelect) {
+    filterSelect.addEventListener('change', applyFilter);
+  }
+
+  var backBtn = $('back');
+  if (backBtn) {
+    backBtn.addEventListener('click', function() {
+      if (page > 0) { page--; renderList(); }
+    });
+  }
+
+  var moreBtn = $('more');
+  if (moreBtn) {
+    moreBtn.addEventListener('click', function() {
+      var totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (page < totalPages - 1) { page++; renderList(); }
+    });
+  }
+
+  if (!api) onPageshow();
+}

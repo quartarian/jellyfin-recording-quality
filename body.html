@@ -1,0 +1,98 @@
+<div class="rh" data-rh="root">
+<style>
+.rh{color:#c8d6e5;background:#0b111a;font-family:system-ui,sans-serif;max-width:1140px;margin:0 auto;padding:1.25rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.rh *{box-sizing:border-box}
+.rh h1{font-size:1.5rem;margin:0 0 .75rem;color:#e8f0fa}
+.rh h2{font-size:1.15rem;margin:0 0 .5rem;color:#e8f0fa}
+.rh button{background:#1a2744;color:#c8d6e5;border:1px solid #2e3e56;border-radius:6px;padding:.45em .9em;cursor:pointer;font-size:.92rem;transition:background .15s,border-color .15s}
+.rh button:hover{background:#223050;border-color:#4ae}
+.rh button[aria-pressed=true]{background:#0e3a5a;border-color:#0cf;color:#0cf}
+.rh button:disabled{opacity:.4;cursor:default}
+.rh button:focus-visible{outline:2px solid #0cf;outline-offset:2px}
+.rh [hidden]{display:none!important}
+.rh input,.rh select{background:#131d33;color:#c8d6e5;border:1px solid #2e3e56;border-radius:6px;padding:.4em .7em;font-size:.92rem}
+.rh input:focus-visible,.rh select:focus-visible{outline:2px solid #0cf;outline-offset:2px}
+.rh .hdr{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.rh .status{color:#7a9cc6;font-size:.88rem;min-height:1.4em;margin-bottom:.75rem}
+.rh section{background:#0f1729;border:1px solid #1e2d45;border-radius:10px;padding:1rem;margin-bottom:1rem}
+.rh .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.65rem}
+.rh .grid article{background:#141f36;border:1px solid #253050;border-radius:8px;padding:.7rem .85rem}
+.rh .grid article b{display:block;color:#e0ecf8;font-size:.95rem}
+.rh .grid article small{color:#6b8bb5;font-size:.82rem}
+.rh .controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.75rem}
+.rh .controls input[type=search]{flex:1;min-width:140px}
+.rh .file-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.75rem}
+.rh .file-row label{background:#1a2744;border:1px solid #2e3e56;border-radius:6px;padding:.45em .9em;cursor:pointer;color:#c8d6e5}
+.rh .file-row label:hover{border-color:#4ae}
+.rh .file-row small{color:#5a7a9e;font-size:.8rem}
+.rh .list{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.75rem}
+.rh .list button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.rh .list button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rh .list button b{margin-left:.5rem;white-space:nowrap}
+.rh .paging{display:flex;gap:.5rem;align-items:center}
+.rh .paging span{color:#6b8bb5;font-size:.88rem}
+.rh .detail{background:#0f1729;border:1px solid #1e2d45;border-radius:10px;padding:1rem;margin-bottom:1rem}
+.rh .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.5rem;margin-bottom:.75rem}
+.rh .cards article{background:#141f36;border:1px solid #253050;border-radius:8px;padding:.6rem .75rem}
+.rh .cards article b{display:block;color:#e0ecf8;font-size:.92rem}
+.rh .cards article small{color:#6b8bb5;font-size:.8rem}
+.rh .tools{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.75rem}
+.rh .plot{display:grid;grid-template-columns:145px minmax(0,1fr);gap:.3rem .5rem;align-items:center;margin-bottom:.75rem}
+.rh .plot .label{display:flex;flex-direction:column}
+.rh .plot .label b{font-size:.82rem;color:#a0b8d4}
+.rh .plot canvas{width:100%;height:62px;display:block;background:#0c1322;border-radius:4px}
+.rh .plot .axis{display:flex;justify-content:space-between;font-size:.72rem;color:#4a6a8e}
+.rh .events{display:flex;flex-wrap:wrap;gap:.35rem}
+.rh .grid article small,.rh .cards article small,.rh .axis,.rh .file-row small,.rh .paging span{display:block;color:#a8bdd6}
+.rh .plot .axis{color:#a8bdd6}
+.rh .grid,.rh .cards{margin:12px 0}
+.rh .list button{gap:.4rem}
+.rh .list button small,.rh output{color:#6fddff}
+.rh button,.rh input,.rh select{min-height:42px}
+.rh .plot:focus-visible{outline:2px solid #0cf}
+.rh .plot canvas{cursor:crosshair;min-width:0}
+@media(max-width:540px){
+ .rh,.rh section{padding:.55rem}
+ .rh .plot{grid-template-columns:82px minmax(0,1fr);font-size:.8rem}
+ .rh .list button{flex-wrap:wrap;justify-content:flex-start}
+ .rh .list button span{flex:1 0 100%;white-space:normal}
+ .rh .list button b{margin:0;color:#b4ccdf}
+ .rh [data-rh=summary],.rh .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rh .grid{grid-template-columns:1fr}
+}
+</style>
+<div class="hdr">
+<h1>Recording Health</h1>
+<button data-rh="refresh">Refresh</button>
+</div>
+<div data-rh="status" role="status" class="status"></div>
+<section>
+<h2>Live TV</h2>
+<div data-rh="active"></div>
+<div data-rh="tuners" class="grid"></div>
+</section>
+<section>
+<h2>Historical scan reports</h2>
+<p style="color:#6b8bb5;font-size:.88rem;margin:0 0 .75rem">Historical files may since have moved or been deleted.</p>
+<div data-rh="summary" class="grid"></div>
+<div class="controls">
+<input data-rh="search" type="search" placeholder="Search…" aria-label="Search">
+<select data-rh="filter" aria-label="Filter">
+<option value="all">All</option>
+<option value="issues">Issues</option>
+<option value="partial">Partial</option>
+</select>
+</div>
+<div class="file-row">
+<label>Open local scan files<input data-rh="files" type="file" multiple accept=".jsonl" hidden></label>
+<small>dvr_results.jsonl + optional dvr_raw.jsonl · processed in this browser</small>
+</div>
+<div data-rh="list" class="list"></div>
+<div class="paging">
+<button data-rh="back" disabled>Previous</button>
+<button data-rh="more" disabled>Next</button>
+<span data-rh="page"></span>
+</div>
+</section>
+<section data-rh="detail" tabindex="-1" hidden></section>
+</div>
