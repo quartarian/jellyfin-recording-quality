@@ -1,5 +1,5 @@
 function initHealth(root, api) {
-  var liveTimer = null, liveGen = 0, allRecords = [], filtered = [], page = 0, perPage = 8;
+  var liveTimer = null, liveGen = 0, allRecords = [], filtered = [], page = 0, perPage = 50;
   var $ = function(sel) { return root.querySelector('[data-rh="' + sel + '"]'); };
   let archiveGen = 0, reportGen = 0;
   let route, selected = null, graph = null;

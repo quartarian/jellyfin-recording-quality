@@ -191,12 +191,13 @@ with sync_playwright() as runner:
     assert summary_counts(page) == {"Total": 1, "With issues": 1, "Partial": 1, "Suspected gaps": 1}
     # Traverse the page boundary without adding a history entry per report.
     load(page, '\n'.join('{"path":"show%d.ts","bytes":5,"duration_s":30,"packets":12,"tei":1}' % i
-                          for i in range(10)), captures=[])
-    rows.filter(has_text='show7.ts').click()
+                          for i in range(55)), captures=[])
+    assert rows.count() == 50 and page.locator('[data-rh=page]').inner_text() == '1 / 2'
+    rows.filter(has_text='show49.ts').click()
     following.click()
-    assert page.locator('[data-rh=position]').inner_text() == '9 of 10'
+    assert page.locator('[data-rh=position]').inner_text() == '51 of 55'
     back_to_list()
-    assert rows.first.inner_text().startswith('show8.ts')
+    assert rows.first.inner_text().startswith('show50.ts') and rows.count() == 5
     assert rows.first.evaluate('el => document.activeElement === el')
     # Delete from the report: confirmation dialog, Cancel by default, then Jellyfin's item delete.
     keep = '{"path":"keep.ts","size":3,"duration_s":30,"minutes":1,"video_damaged_seconds":2,"audio_checked":true,"item_id":"%s","recorded_at":"2026-03-01T12:00:00Z"}' % ('c' * 32)
