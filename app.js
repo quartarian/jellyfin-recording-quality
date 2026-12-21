@@ -2,7 +2,7 @@ function initHealth(root, api) {
   var liveTimer = null, liveGen = 0, allRecords = [], filtered = [], page = 0, perPage = 8;
   var $ = function(sel) { return root.querySelector('[data-rh="' + sel + '"]'); };
   let archiveGen = 0, reportGen = 0;
-  let source = 'server', route, selected = null, graph = null;
+  let route, selected = null, graph = null;
   var setText = function(sel, txt) { var el = $(sel); if (el) el.textContent = txt; };
   var basename = function(p) { return p ? p.replace(/\\/g, '/').replace(/\/+$/, '').split('/').pop() || p : ''; };
 
@@ -76,7 +76,7 @@ function initHealth(root, api) {
         rec.dateLabel = 'Recorded · ' + dateFormat.format(rec.recorded);
       }
       const itemId = info.item_id || (rec.c && rec.c.item_id);
-      if (source === 'server' && /^[a-f0-9]{32}$/i.test(itemId) && api?.serverId && api.getImageUrl) {
+      if (/^[a-f0-9]{32}$/i.test(itemId) && api?.serverId && api.getImageUrl) {
         rec.mediaUrl = '#/details?id=' + itemId + '&serverId=' + encodeURIComponent(api.serverId());
         rec.imageUrl = api.getImageUrl(itemId, {type:'Primary', maxWidth:480, quality:85});
       }
@@ -198,7 +198,7 @@ function initHealth(root, api) {
   function saveView(push = false) {
     if (!route || location.href !== route) return;
     const recordingHealth = {
-      source, search: $('search').value, filter: $('filter').value,
+      search: $('search').value, filter: $('filter').value,
       page, selected, graph
     };
     const state = { ...history.state, recordingHealth };
@@ -262,7 +262,7 @@ function initHealth(root, api) {
 
   function restoreView(state, navigating = false) {
     const previous = selected;
-    const view = state?.source === source ? state : null;
+    const view = state ?? null;
     $('search').value = view?.search ?? '';
     $('filter').value = view?.filter ?? 'issues';
     applyFilter(view?.page ?? 0);
@@ -336,7 +336,7 @@ function initHealth(root, api) {
   function loadArchive() {
     const generation = ++archiveGen;
     if (!api) {
-      setText('status', 'Local-only preview \u2013 live data unavailable.');
+      setText('status', 'Live data unavailable.');
       return;
     }
     setText('status', 'Loading reports…');
@@ -347,10 +347,6 @@ function initHealth(root, api) {
     Promise.all([p1, p2, p3]).then(function(results) {
       if (generation !== archiveGen) return;
       var captures = Array.isArray(results[2]) ? results[2] : [];
-      if (source !== 'server') {
-        source = 'server';
-        changeFilter();
-      }
       var d1 = parseJsonLines(results[0]);
       var d2 = parseJsonLines(results[1]);
       var allDecode = d1.decodeRows.concat(d2.decodeRows);
@@ -369,46 +365,6 @@ function initHealth(root, api) {
       restoreView(history.state?.recordingHealth);
     }).catch(function(err) {
       if (generation === archiveGen) setText('status', 'Could not refresh reports. Check administrator access and the plugin database.');
-    });
-  }
-
-  function loadFiles(files) {
-    if (!files || !files.length) return;
-    const generation = ++archiveGen;
-    var maxSize = 32 * 1024 * 1024;
-    var promises = [];
-    var names = [];
-    for (var i = 0; i < files.length; i++) {
-      if (files[i].size > maxSize) {
-        names.push(files[i].name + ' (exceeds 32 MiB, skipped)');
-        continue;
-      }
-      names.push(files[i].name);
-      promises.push(files[i].text());
-    }
-    Promise.all(promises).then(function(texts) {
-      if (generation !== archiveGen) return;
-      source = 'local-' + Date.now();
-      var allDecode = [], allTransport = [], totalMalformed = 0;
-      for (var j = 0; j < texts.length; j++) {
-        var parsed = parseJsonLines(texts[j]);
-        allDecode = allDecode.concat(parsed.decodeRows);
-        allTransport = allTransport.concat(parsed.transportRows);
-        totalMalformed += parsed.malformed;
-      }
-      if (!allDecode.length && !allTransport.length) {
-        setText('status', 'No valid JSON Lines data in selected files.');
-        allRecords = [];
-        changeFilter();
-        return;
-      }
-      allRecords = mergeRecords(allDecode, allTransport);
-      var statusParts = ['Loaded from: ' + names.join(', ')];
-      if (totalMalformed > 0) statusParts.push(totalMalformed + ' malformed entries skipped');
-      setText('status', statusParts.join(', ') + '.');
-      changeFilter();
-    }).catch(function(err) {
-      if (generation === archiveGen) setText('status', 'Could not open selected scan files.');
     });
   }
 
@@ -536,13 +492,6 @@ function initHealth(root, api) {
     refreshBtn.addEventListener('click', function() {
       startPolling();
       loadArchive();
-    });
-  }
-
-  var filesInput = $('files');
-  if (filesInput) {
-    filesInput.addEventListener('change', function() {
-      loadFiles(filesInput.files);
     });
   }
 

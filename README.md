@@ -6,7 +6,7 @@ Jellyfin **10.11.6** server plugin for administrators. Open **Dashboard → Plug
 
 - **Live:** Jellyfin's in-progress DVR timers and current HDHomeRun readings from the configured tuners' `/status.json`. Devices must be reachable from the Jellyfin server. Idle tuners may only report their resource name.
 - **Archive:** browse SQLite reports newest first. Dates come from the DVR timer start, or Jellyfin's item creation time for imported recordings. Select a thumbnail or **View in Jellyfin** to open the original item. A green check means the completed checks detected no issues.
-- **Navigation:** The list defaults to **With issues**. Select **All recordings** to include healthy reports. Overview totals always cover the full archive. In a report, **Previous** and **Next** follow the current filtered order across list pages. **Back to list** or browser Back returns to the last viewed row. Browser Forward restores the report, zoom and selected second. Local file selections last only for the current dashboard session.
+- **Navigation:** The list defaults to **With issues**. Select **All recordings** to include healthy reports. Overview totals always cover the full archive. In a report, **Previous** and **Next** follow the current filtered order across list pages. **Back to list** or browser Back returns to the last viewed row. Browser Forward restores the report, zoom and selected second.
 - **Timeline:** pinch any graph lane to zoom from the whole recording down to five seconds. Drag to pan, tap to select the nearest second, or use the zoom buttons. With the graph focused, `+` and `-` zoom around the selection and the arrow keys step one second.
 - **Signal capture:** while Jellyfin's DVR is recording, a background service polls each configured HDHomeRun's `status.json` once a second and stores signal strength, signal quality, symbol quality and stream rate against that recording. The capture start comes from the recording file itself, so dates and timeline positions are exact. A reading is attributed only when exactly one tuner is on the recording's channel; otherwise the second is stored as *tuner uncertain*, *no matching tuner* or *tuner unreachable* rather than guessed. The service never opens streams, changes tuners or touches recordings. When the recording appears in the library, its report is linked to the item.
 - **Limits:** new recordings are not yet scanned for picture, sound or packet damage automatically. A picture grade applies only to video. Missing packet checks and unavailable audio are not evidence of a clean recording.
@@ -14,8 +14,7 @@ Jellyfin **10.11.6** server plugin for administrators. Open **Dashboard → Plug
 ## Manual install
 
 1. Extract `Jellyfin.Plugin.RecordingHealth.dll` to a new `RecordingHealth` subdirectory of the server's plugin directory (`/config/plugins/RecordingHealth/` in the official Docker image). Restart Jellyfin when the DVR is idle.
-2. Open the plugin page as an administrator. Use **Open local scan files** to select one or both JSONL files in your browser. This selection is temporary. Refresh returns to the server snapshot.
-3. Persistent reports come from `<Jellyfin data path>/recording-health/reports.db`. The plugin uses the SQLite provider bundled with Jellyfin.
+2. Persistent reports come from `<Jellyfin data path>/recording-health/reports.db`. The plugin uses the SQLite provider bundled with Jellyfin.
 
 ## Migrate a 0.1 archive
 
@@ -42,7 +41,7 @@ python3 assemble.py
 dotnet build -c Release
 ```
 
-`dashboard.html` also opens standalone for local JSONL inspection. The browser test uses synthetic fixtures. From the repository root, with Docker running:
+`dashboard.html` also opens standalone. The browser test uses synthetic fixtures. From the repository root, with Docker running:
 
 ```sh
 python3 -m venv .venv

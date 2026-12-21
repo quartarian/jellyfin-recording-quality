@@ -4,8 +4,9 @@ Run from the repo root with:  python3 check.py
 
 Scan data comes only from tests/fixtures/*.jsonl (small synthetic decode and
 transport snapshots with fictional titles); no private library data is needed.
-dashboard.html is generated via assemble.py if missing. Optional CLI arguments
-override the fixture list with explicit JSONL paths.
+The page's ApiClient is mocked by an init script; load() below swaps the mock
+server's reports for new fixture text. dashboard.html is generated via
+assemble.py if missing.
 """
 from pathlib import Path
 import subprocess
@@ -14,15 +15,28 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent
+FIXTURES = ROOT / "tests" / "fixtures"
+DECODE_FIXTURE = (FIXTURES / "synthetic_decode.jsonl").read_text()
+PACKETS_FIXTURE = (FIXTURES / "synthetic_transport.jsonl").read_text()
 
 
-def fixture_files():
-    if len(sys.argv) > 1:
-        return [Path(p) for p in sys.argv[1:]]
-    files = sorted((ROOT / "tests" / "fixtures").glob("*.jsonl"))
-    if not files:
-        sys.exit(f"No fixtures found in {ROOT / 'tests' / 'fixtures'}")
-    return files
+def load(page, decode_text, packets_text='', captures=None):
+    """Point the mocked ApiClient at new fixture text, refresh, and wait for the list.
+
+    captures=None leaves the current mock captures untouched; pass [] for none.
+    Strings are passed as arguments, never interpolated into the script.
+    """
+    before = page.evaluate("() => document.querySelector('[data-rh=list]').textContent")
+    page.evaluate(
+        "(args) => { window.__reports = { decode: args[0], packets: args[1] };"
+        " if (args[2] != null) window.__captures = args[2]; }",
+        [decode_text, packets_text, captures],
+    )
+    page.locator('[data-rh=refresh]').click()
+    page.wait_for_function(
+        "text => document.querySelector('[data-rh=list]').textContent !== text",
+        arg=before,
+    )
 
 
 def summary_counts(page):
@@ -37,33 +51,38 @@ with sync_playwright() as runner:
     page = browser.new_page(viewport={"width": 360, "height": 800})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.add_init_script("""window.ApiClient = {
-      getUrl: (path, query) => query?.packets ? 'packets' : path,
-      serverId: () => 'testserver',
-      getImageUrl: id => 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>',
-      getJSON: async path => ({
-        'LiveTv/Timers': {Items:[{Name:"Test timer",Status:"InProgress"}]},
-        'RecordingHealth/Tuners': [{device:1,tuners:[{resource:"tuner0",strength:78,quality:90,symbol:100,channel:"5.1"}]}],
-        'RecordingHealth/Captures': [
-          {capture_id:1,item_id:'a'.repeat(32),path:'new.ts',size:2,title:'New',channel:'3.1',started_at:'2026-02-13T12:00:00Z',
-           ended_at:'2026-02-13T12:00:30Z',status:'completed',tuner:'tuner0',seconds:30,samples:1,coverage:1,
-           min_strength:90,min_quality:90,min_symbol:100,symbol_dips:0},
-          {capture_id:2,item_id:null,path:'live.ts',size:null,title:'Live show',channel:'3.1',started_at:'2024-02-13T12:00:00Z',
-           ended_at:null,status:'recording',tuner:'tuner0',seconds:20,samples:3,coverage:0.1,
-           min_strength:80,min_quality:60,min_symbol:62,symbol_dips:1},
-          {capture_id:3,item_id:null,path:'quiet.ts',size:5,title:'Quiet show',channel:'8.3',started_at:'2023-02-13T12:00:00Z',
-           ended_at:'2023-02-13T12:01:00Z',status:'completed',tuner:'tuner0',seconds:60,samples:60,coverage:1,
-           min_strength:84,min_quality:64,min_symbol:100,symbol_dips:0}],
-        'RecordingHealth/Captures/1/Samples': [[0,90,90,100,3e6,0]],
-        'RecordingHealth/Captures/3/Samples': [[0,84,64,100,4e5,0]],
-        'RecordingHealth/Captures/2/Samples': [[0,95,90,100,3e6,0],[5,80,60,62,3e6,0],[6,null,null,null,null,2]]
-      })[path],
-      ajax: async req => req.url === 'packets' ? '' : [
+    page.add_init_script("""window.__reports = {
+      decode: [
         {path:'old.ts',size:1,duration_s:30,minutes:1,video_damaged_seconds:2,audio_checked:true,
          recorded_at:'2025-02-13T12:00:00Z',date_source:'created'},
         {path:'new.ts',size:2,duration_s:30,minutes:1,video_damaged_seconds:0,audio_checked:true,
          recorded_at:'2026-02-13T12:00:00Z',date_source:'timer',item_id:'a'.repeat(32)}
-      ].map(r=>JSON.stringify(r)).join('\\n')
+      ].map(r=>JSON.stringify(r)).join('\\n'),
+      packets: ''
+    };
+    window.__captures = [
+      {capture_id:1,item_id:'a'.repeat(32),path:'new.ts',size:2,title:'New',channel:'3.1',started_at:'2026-02-13T12:00:00Z',
+       ended_at:'2026-02-13T12:00:30Z',status:'completed',tuner:'tuner0',seconds:30,samples:1,coverage:1,
+       min_strength:90,min_quality:90,min_symbol:100,symbol_dips:0},
+      {capture_id:2,item_id:null,path:'live.ts',size:null,title:'Live show',channel:'3.1',started_at:'2024-02-13T12:00:00Z',
+       ended_at:null,status:'recording',tuner:'tuner0',seconds:20,samples:3,coverage:0.1,
+       min_strength:80,min_quality:60,min_symbol:62,symbol_dips:1},
+      {capture_id:3,item_id:null,path:'quiet.ts',size:5,title:'Quiet show',channel:'8.3',started_at:'2023-02-13T12:00:00Z',
+       ended_at:'2023-02-13T12:01:00Z',status:'completed',tuner:'tuner0',seconds:60,samples:60,coverage:1,
+       min_strength:84,min_quality:64,min_symbol:100,symbol_dips:0}
+    ];
+    window.ApiClient = {
+      getUrl: (path, query) => query?.packets ? 'packets' : path,
+      serverId: () => 'testserver',
+      getImageUrl: id => 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>',
+      getJSON: async path => path === 'RecordingHealth/Captures' ? window.__captures : ({
+        'LiveTv/Timers': {Items:[{Name:"Test timer",Status:"InProgress"}]},
+        'RecordingHealth/Tuners': [{device:1,tuners:[{resource:"tuner0",strength:78,quality:90,symbol:100,channel:"5.1"}]}],
+        'RecordingHealth/Captures/1/Samples': [[0,90,90,100,3e6,0]],
+        'RecordingHealth/Captures/3/Samples': [[0,84,64,100,4e5,0]],
+        'RecordingHealth/Captures/2/Samples': [[0,95,90,100,3e6,0],[5,80,60,62,3e6,0],[6,null,null,null,null,2]]
+      })[path],
+      ajax: async req => req.url === 'packets' ? window.__reports.packets : window.__reports.decode
     }""")
     dashboard = ROOT / "dashboard.html"
     if not dashboard.exists():
@@ -116,7 +135,7 @@ with sync_playwright() as runner:
     back_to_list()
     assert mode.input_value() == 'all'
     mode.select_option('issues')
-    page.locator('[data-rh=files]').set_input_files([str(f) for f in fixture_files()])
+    load(page, DECODE_FIXTURE, PACKETS_FIXTURE, captures=[])
     page.locator('[data-rh=list] button').filter(has_text='Testorama').wait_for()
     print(page.locator('[data-rh=summary]').inner_text())
     assert summary_counts(page) == {"Total": 2, "With issues": 1, "Partial": 0, "Suspected gaps": 1}
@@ -156,21 +175,15 @@ with sync_playwright() as runner:
     assert page.evaluate("history.state.key === 'jellyfin' && history.state.idx === 7")
     back_to_list()
     page.locator('[data-rh=search]').fill('')
-    page.locator('[data-rh=files]').set_input_files({
-        "name": "fixture.jsonl", "mimeType": "text/plain",
-        "buffer": b'not JSON\n{"path":"test/<img src=x>.ts","bytes":123,"duration_s":3600,"packets":6000,"cc_errors":3,"tei":2,"resyncs":0,"dropout_s":102}\n'
-    })
+    load(page, 'not JSON\n{"path":"test/<img src=x>.ts","bytes":123,"duration_s":3600,"packets":6000,"cc_errors":3,"tei":2,"resyncs":0,"dropout_s":102}\n', captures=[])
     page.locator('[data-rh=list] button').filter(has_text='<img src=x>').click()
     assert page.locator('canvas, img').count() == 0
     assert '102' in page.locator('[data-rh=detail]').inner_text()
     back_to_list()
     assert summary_counts(page) == {"Total": 1, "With issues": 1, "Partial": 1, "Suspected gaps": 1}
     # Traverse the page boundary without adding a history entry per report.
-    page.locator('[data-rh=files]').set_input_files({
-        "name": "pages.jsonl", "mimeType": "text/plain",
-        "buffer": b'\n'.join(b'{"path":"show%d.ts","bytes":5,"duration_s":30,"packets":12,"tei":1}' % i
-                             for i in range(10))
-    })
+    load(page, '\n'.join('{"path":"show%d.ts","bytes":5,"duration_s":30,"packets":12,"tei":1}' % i
+                          for i in range(10)), captures=[])
     rows.filter(has_text='show7.ts').click()
     following.click()
     assert page.locator('[data-rh=position]').inner_text() == '9 of 10'

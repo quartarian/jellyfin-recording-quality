@@ -6,8 +6,24 @@ root = Path(__file__).resolve().parents[1]
 with sync_playwright() as runner:
     browser = runner.chromium.launch()
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page.add_init_script("""window.__reports = { decode: '', packets: '' };
+    window.__captures = [];
+    window.ApiClient = {
+      getUrl: (path, query) => query?.packets ? 'packets' : path,
+      serverId: () => 'testserver',
+      getImageUrl: id => 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>',
+      getJSON: async path => path === 'RecordingHealth/Captures' ? window.__captures : ({
+        'LiveTv/Timers': {Items:[{Name:"Test timer",Status:"InProgress"}]},
+        'RecordingHealth/Tuners': [{device:1,tuners:[{resource:"tuner0",strength:78,quality:90,symbol:100,channel:"5.1"}]}]
+      })[path],
+      ajax: async req => req.url === 'packets' ? window.__reports.packets : window.__reports.decode
+    }""")
     page.goto((root / 'dashboard.html').as_uri())
-    page.locator('[data-rh=files]').set_input_files(root / 'tests/fixtures/synthetic_decode.jsonl')
+    # The fixture is the mock server's decode response; fixture text is passed
+    # as an argument, never interpolated into the script.
+    page.evaluate("(args) => { window.__reports = { decode: args[0], packets: args[1] }; window.__captures = args[2]; }",
+                  [(root / 'tests/fixtures/synthetic_decode.jsonl').read_text(), '', []])
+    page.locator('#RecordingHealthPage').dispatch_event('pageshow')
     page.locator('[data-rh=list] button').first.tap()
     assert '25 of 60 minutes' in page.locator('[data-rh=detail]').inner_text()
     page.locator('.events button').first.tap()

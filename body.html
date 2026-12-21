@@ -21,10 +21,6 @@
 .rh .grid article small{color:#6b8bb5;font-size:.82rem}
 .rh .controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.75rem}
 .rh .controls input[type=search]{flex:1;min-width:140px}
-.rh .file-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.75rem}
-.rh .file-row label{background:#1a2744;border:1px solid #2e3e56;border-radius:6px;padding:.45em .9em;cursor:pointer;color:#c8d6e5}
-.rh .file-row label:hover{border-color:#4ae}
-.rh .file-row small{color:#5a7a9e;font-size:.8rem}
 .rh .list{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.75rem}
 .rh .list button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center}
 .rh .list button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -47,7 +43,7 @@
 .rh .plot canvas{width:100%;height:62px;display:block;background:#0c1322;border-radius:4px}
 .rh .plot .axis{display:flex;justify-content:space-between;font-size:.72rem;color:#4a6a8e}
 .rh .events{display:flex;flex-wrap:wrap;gap:.35rem}
-.rh .grid article small,.rh .cards article small,.rh .axis,.rh .file-row small,.rh .paging span{display:block;color:#a8bdd6}
+.rh .grid article small,.rh .cards article small,.rh .axis,.rh .paging span{display:block;color:#a8bdd6}
 .rh .plot .axis{color:#a8bdd6}
 .rh .grid,.rh .cards{margin:12px 0}
 .rh .list button{gap:.4rem}
@@ -98,10 +94,6 @@
 <option value="all">All recordings</option>
 <option value="partial">Partial</option>
 </select>
-</div>
-<div class="file-row">
-<label>Open local scan files<input data-rh="files" type="file" multiple accept=".jsonl" hidden></label>
-<small>dvr_results.jsonl + optional dvr_raw.jsonl · processed in this browser</small>
 </div>
 <div data-rh="list" class="list"></div>
 <div class="paging">
