@@ -1,115 +1,87 @@
 <div class="rh" data-rh="root">
 <style>
-.rh{color:#c8d6e5;background:#0b111a;font-family:system-ui,sans-serif;max-width:1140px;margin:0 auto;padding:1.25rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.rh *{box-sizing:border-box}
-.rh h1{font-size:1.5rem;margin:0 0 .75rem;color:#e8f0fa}
-.rh h2{font-size:1.15rem;margin:0 0 .5rem;color:#e8f0fa}
-.rh button{background:#1a2744;color:#c8d6e5;border:1px solid #2e3e56;border-radius:6px;padding:.45em .9em;cursor:pointer;font-size:.92rem;transition:background .15s,border-color .15s}
-.rh button:hover{background:#223050;border-color:#4ae}
-.rh button[aria-pressed=true]{background:#0e3a5a;border-color:#0cf;color:#0cf}
-.rh button:disabled{opacity:.4;cursor:default}
-.rh button:focus-visible{outline:2px solid #0cf;outline-offset:2px}
+.rh{max-width:1140px;margin:auto;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .rh [hidden]{display:none!important}
-.rh input,.rh select{background:#131d33;color:#c8d6e5;border:1px solid #2e3e56;border-radius:6px;padding:.4em .7em;font-size:.92rem}
-.rh input:focus-visible,.rh select:focus-visible{outline:2px solid #0cf;outline-offset:2px}
-.rh .hdr{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
-.rh .status{color:#7a9cc6;font-size:.88rem;min-height:1.4em;margin-bottom:.75rem}
-.rh section{background:#0f1729;border:1px solid #1e2d45;border-radius:10px;padding:1rem;margin-bottom:1rem}
-.rh .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.65rem}
-.rh .grid article{background:#141f36;border:1px solid #253050;border-radius:8px;padding:.7rem .85rem}
-.rh .grid article b{display:block;color:#e0ecf8;font-size:.95rem}
-.rh .grid article small{color:#6b8bb5;font-size:.82rem}
-.rh .controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.75rem}
-.rh .controls input[type=search]{flex:1;min-width:140px}
-.rh .list{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.75rem}
-.rh .list button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center}
-.rh .list button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rh .list button b{margin-left:.5rem;white-space:nowrap}
-.rh .list time{color:#a8bdd6;font-size:.82rem}
-.rh .list button b.healthy{color:#3ddc84;font-size:1.15rem}
-.rh .media-link{display:inline-flex;flex-direction:column;gap:.45rem;color:#6fddff;max-width:100%}
-.rh .media-link img{max-width:100%;width:320px;max-height:190px;object-fit:contain;object-position:left;border-radius:.5rem}
-.rh .paging{display:flex;gap:.5rem;align-items:center}
-.rh .paging span{color:#6b8bb5;font-size:.88rem}
-.rh .detail{background:#0f1729;border:1px solid #1e2d45;border-radius:10px;padding:1rem;margin-bottom:1rem}
-.rh .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.5rem;margin-bottom:.75rem}
-.rh .cards article{background:#141f36;border:1px solid #253050;border-radius:8px;padding:.6rem .75rem}
-.rh .cards article b{display:block;color:#e0ecf8;font-size:.92rem}
-.rh .cards article small{color:#6b8bb5;font-size:.8rem}
-.rh .tools{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.75rem}
-.rh .plot{display:grid;grid-template-columns:145px minmax(0,1fr);gap:.3rem .5rem;align-items:center;margin-bottom:.75rem}
-.rh .plot .label{display:flex;flex-direction:column}
-.rh .plot .label b{font-size:.82rem;color:#a0b8d4}
-.rh .plot canvas{width:100%;height:62px;display:block;background:#0c1322;border-radius:4px}
-.rh .plot .axis{display:flex;justify-content:space-between;font-size:.72rem;color:#4a6a8e}
-.rh .events{display:flex;flex-wrap:wrap;gap:.35rem}
-.rh .grid article small,.rh .cards article small,.rh .axis,.rh .paging span{display:block;color:#a8bdd6}
-.rh .plot .axis{color:#a8bdd6}
-.rh .grid,.rh .cards{margin:12px 0}
-.rh .list button{gap:.4rem}
-.rh .list button small,.rh output{color:#6fddff}
+.rh .sectionTitleContainer,.rh .controls,.rh .paging,.rh .report-nav,.rh .tools,.rh .events{display:flex;align-items:center;flex-wrap:wrap;gap:.5em}
+.rh .sectionTitle{min-width:0;white-space:normal}
+.rh .verticalSection,.rh .report-nav,.rh .tools,.rh .plot{margin-bottom:1em}
+.rh .controls,.rh .paging,.rh .cards{margin:1em 0}
+.rh .controls .inputContainer{flex:1 1 14em}
+.rh .controls>*{min-width:0;max-width:100%;margin-bottom:0}
+.rh input,.rh select{box-sizing:border-box;width:100%}
 .rh button,.rh input,.rh select{min-height:42px}
-.rh .plot:focus-visible{outline:2px solid #0cf}
-.rh .plot canvas{cursor:crosshair;min-width:0;touch-action:pan-y;user-select:none}
-.rh .tools{align-items:center}
-.rh .report-nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
-.rh .report-nav button:first-child{margin-right:auto}
-.rh .report-nav span{font-size:.9rem;color:#b4ccdf}
-.rh [data-rh=reportView]{scroll-margin-top:5rem}
-.rh .list button{scroll-margin-top:5rem}
+.rh .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12em,100%),1fr));gap:.75em}
+.rh .cards article{padding:.85em;margin:0;width:auto;max-width:none;justify-self:stretch;box-sizing:border-box}
+.rh .cards small{display:block;margin-top:.3em}
+.rh .listItem-button{display:flex;align-items:center;gap:.75em;width:100%;text-align:start;scroll-margin-top:5rem}
+.rh .listItemBody{flex:1;min-width:0}
+.rh [data-rh=tuners] .listItemBodyText{white-space:normal}
+.rh .healthy{color:#4caf50}
+.rh .report-nav button:first-child{margin-inline-end:auto}
+.rh [data-rh=reportView],.rh [data-rh=list]{scroll-margin-top:5rem}
+.rh .media-link{display:inline-flex;flex-direction:column;gap:.45rem;max-width:100%}
+.rh .media-link img{max-width:100%;width:320px;max-height:190px;object-fit:contain;object-position:left}
+.rh .plot{display:grid;grid-template-columns:145px minmax(0,1fr);gap:.3rem .5rem;align-items:center}
+.rh .plot .label{display:flex;flex-direction:column}
+.rh .plot .label b{font-size:.82rem}
+.rh .plot canvas{display:block;width:100%;height:62px;min-width:0;cursor:crosshair;touch-action:pan-y;user-select:none}
+.rh .plot .axis{display:flex;justify-content:space-between;font-size:.72rem;opacity:.75}
+.rh .plot:focus-visible{outline:2px solid currentColor}
 .rh .plot.pannable canvas{cursor:grab}
 .rh .plot.pannable canvas:active{cursor:grabbing}
 @media(max-width:540px){
- .rh,.rh section{padding:.55rem}
  .rh .plot{grid-template-columns:82px minmax(0,1fr);font-size:.8rem}
- .rh .list button{flex-wrap:wrap;justify-content:flex-start}
- .rh .list button span{flex:1 0 100%;white-space:normal}
- .rh .list button b{margin:0;color:#b4ccdf}
- .rh [data-rh=summary],.rh .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
- .rh .grid{grid-template-columns:1fr}
+ .rh .listItem-button{flex-wrap:wrap;white-space:normal}
+ .rh .listItem-button .listItemBody{flex-basis:100%}
+ .rh .listItemBodyText{white-space:normal;overflow-wrap:anywhere}
+ .rh .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 <div data-rh="listView">
-<div class="hdr">
-<h1>Recording Health</h1>
-<button data-rh="refresh">Refresh</button>
+<div class="sectionTitleContainer flex align-items-center">
+<h1 class="sectionTitle">Recording Health</h1>
+<button is="emby-button" type="button" class="paper-icon-button-light emby-button" data-rh="refresh" title="Refresh" aria-label="Refresh">Refresh</button>
 </div>
-<div data-rh="status" role="status" class="status"></div>
-<section>
-<h2>Live TV</h2>
-<div data-rh="active"></div>
-<div data-rh="tuners" class="grid"></div>
-</section>
-<section>
-<h2>Recording overview</h2>
-<div data-rh="summary" class="grid"></div>
-</section>
-<section>
-<h2>Recordings</h2>
-<p>Newest first.</p>
+<div data-rh="status" role="status" class="fieldDescription"></div>
+<div class="verticalSection verticalSection-extrabottompadding">
+<div class="sectionTitleContainer flex align-items-center"><h2 class="sectionTitle">Live TV</h2></div>
+<div data-rh="active" class="secondaryText"></div>
+<div data-rh="tuners" class="paperList"></div>
+</div>
+<div class="verticalSection verticalSection-extrabottompadding">
+<div class="sectionTitleContainer flex align-items-center"><h2 class="sectionTitle">Recording overview</h2></div>
+<div data-rh="summary" class="cards"></div>
+</div>
+<div class="verticalSection verticalSection-extrabottompadding">
+<div class="sectionTitleContainer flex align-items-center"><h2 class="sectionTitle">Recordings</h2></div>
+<p class="fieldDescription">Newest first.</p>
 <div class="controls">
-<input data-rh="search" type="search" placeholder="Search…" aria-label="Search">
-<select data-rh="filter" aria-label="Filter">
+<div class="inputContainer">
+<input is="emby-input" id="rhSearch" data-rh="search" type="search" label="Search" placeholder="Search…" aria-label="Search">
+</div>
+<div class="selectContainer">
+<select is="emby-select" id="rhFilter" data-rh="filter" label="Filter" aria-label="Filter">
 <option value="issues" selected>With issues</option>
 <option value="all">All recordings</option>
 <option value="partial">Partial</option>
 </select>
 </div>
-<div data-rh="list" class="list"></div>
-<div class="paging">
-<button data-rh="back" disabled>Previous</button>
-<button data-rh="more" disabled>Next</button>
-<span data-rh="page"></span>
 </div>
-</section>
+<div data-rh="list" class="paperList"></div>
+<div class="paging">
+<button is="emby-button" type="button" class="raised emby-button" data-rh="back" disabled>Previous</button>
+<button is="emby-button" type="button" class="raised emby-button" data-rh="more" disabled>Next</button>
+<span data-rh="page" class="secondaryText"></span>
+</div>
+</div>
 </div>
 <div data-rh="reportView" hidden>
 <nav class="report-nav" aria-label="Recording reports">
-<button data-rh="returnList">← Back to list</button>
-<button data-rh="previousReport">Previous</button>
-<span data-rh="position" aria-live="polite"></span>
-<button data-rh="nextReport">Next</button>
+<button is="emby-button" type="button" class="raised emby-button" data-rh="returnList">Back to list</button>
+<button is="emby-button" type="button" class="paper-icon-button-light emby-button" data-rh="previousReport" title="Previous" aria-label="Previous">Previous</button>
+<span data-rh="position" class="secondaryText" aria-live="polite"></span>
+<button is="emby-button" type="button" class="paper-icon-button-light emby-button" data-rh="nextReport" title="Next" aria-label="Next">Next</button>
 </nav>
-<section data-rh="detail" tabindex="-1"></section>
+<div class="verticalSection verticalSection-extrabottompadding" data-rh="detail" tabindex="-1"></div>
 </div>
 </div>

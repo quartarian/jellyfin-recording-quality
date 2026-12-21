@@ -6,6 +6,10 @@ function initHealth(root, api) {
   var setText = function(sel, txt) { var el = $(sel); if (el) el.textContent = txt; };
   var basename = function(p) { return p ? p.replace(/\\/g, '/').replace(/\/+$/, '').split('/').pop() || p : ''; };
 
+  healthIcon($('refresh'), 'refresh');
+  healthIcon($('previousReport'), 'chevron_left');
+  healthIcon($('nextReport'), 'chevron_right');
+
   function gradeRecord(d) {
     if (!d || d.incomplete || d.error || d.ffmpeg_exit || !d.minutes) return 'Unknown';
     var pct = d.minutes > 0 ? (d.minutes_heavy / d.minutes) * 100 : 0;
@@ -129,14 +133,27 @@ function initHealth(root, api) {
     ];
     for (var j = 0; j < stats.length; j++) {
       var art = document.createElement('article');
+      art.className = 'paperList';
       var b = document.createElement('b');
       b.textContent = String(stats[j].n);
       var sm = document.createElement('small');
+      sm.className = 'secondaryText';
       sm.textContent = stats[j].l;
       art.appendChild(b);
       art.appendChild(sm);
       el.appendChild(art);
     }
+  }
+
+  function listBody(row, title) {
+    const body = document.createElement('div');
+    body.className = 'listItemBody two-line';
+    const heading = document.createElement('div');
+    heading.className = 'listItemBodyText';
+    heading.textContent = title;
+    body.appendChild(heading);
+    row.appendChild(body);
+    return body;
   }
 
   function renderList() {
@@ -149,44 +166,38 @@ function initHealth(root, api) {
     var end = Math.min(start + perPage, filtered.length);
     for (var i = start; i < end; i++) {
       var rec = filtered[i];
-      var btn = document.createElement('button');
+      var btn = healthButton('listItem listItem-button listItem-border');
       btn.setAttribute('data-idx', String(i));
-      var sp = document.createElement('span');
-      sp.textContent = rec.title;
-      btn.appendChild(sp);
+      const body = listBody(btn, rec.title);
+      const meta = document.createElement('div');
+      meta.className = 'listItemBodyText secondary';
       const time = document.createElement('time');
       if (rec.recorded) time.dateTime = rec.recorded.toISOString();
       time.textContent = rec.dateLabel || 'Date unknown';
-      btn.appendChild(time);
+      meta.appendChild(time);
+      const badges = [];
+      if (rec.d?.audio_damaged_seconds > 0) badges.push('Audio');
+      if (rec.c?.status === 'recording') badges.push('Recording');
+      else if (rec.c?.symbol_dips > 0) badges.push('Signal');
+      if (hasIssues(null, rec.p)) badges.push(rec.p.dropout_s ? 'Gap' : 'Transport');
+      if (badges.length) {
+        const flags = document.createElement('span');
+        flags.textContent = ' · ' + badges.join(' · ');
+        meta.appendChild(flags);
+      }
+      body.appendChild(meta);
       var bg = document.createElement('b');
       if (rec.grade === 'No picture errors' && !rec.issues && !rec.partial) {
         bg.textContent = '✓';
         bg.className = 'healthy';
         bg.title = 'No errors detected in completed checks';
+        bg.setAttribute('role', 'img');
         bg.setAttribute('aria-label', bg.title);
+        healthIcon(bg, 'check_circle');
       } else {
         bg.textContent = rec.grade === 'No picture errors' ? (rec.partial ? 'Partial' : '') : rec.grade;
       }
-      btn.appendChild(bg);
-      if (rec.d && (rec.d.audio_damaged_seconds || 0) > 0) {
-        var si = document.createElement('small');
-        si.textContent = 'Audio';
-        btn.appendChild(si);
-      }
-      if (rec.c && rec.c.status === 'recording') {
-        var live = document.createElement('small');
-        live.textContent = 'Recording';
-        btn.appendChild(live);
-      } else if (rec.c && rec.c.symbol_dips > 0) {
-        var sig = document.createElement('small');
-        sig.textContent = 'Signal';
-        btn.appendChild(sig);
-      }
-      if (hasIssues(null, rec.p)) {
-        var ti = document.createElement('small');
-        ti.textContent = rec.p.dropout_s ? 'Gap' : 'Transport';
-        btn.appendChild(ti);
-      }
+      if (bg.textContent || bg.firstElementChild) btn.appendChild(bg);
       btn.addEventListener('click', onRowClick);
       el.appendChild(btn);
     }
@@ -364,6 +375,7 @@ function initHealth(root, api) {
       setText('status', statusParts.join(', ') + '.');
       restoreView(history.state?.recordingHealth);
     }).catch(function(err) {
+      console.error('Recording Health: report refresh failed', err);
       if (generation === archiveGen) setText('status', 'Could not refresh reports. Check administrator access and the plugin database.');
     });
   }
@@ -411,40 +423,28 @@ function initHealth(root, api) {
         }
         for (var j = 0; j < tuners.length; j++) {
           var dev = tuners[j];
-          var card = document.createElement('article');
-          var b = document.createElement('b');
-          b.textContent = 'HDHomeRun ' + dev.device;
-          card.appendChild(b);
-          if (dev.offline) {
-            var off = document.createElement('small');
-            off.textContent = 'Offline';
-            card.appendChild(off);
-            tunersEl.appendChild(card);
-            continue;
-          }
           var tunersArr = dev.tuners || [];
-          if (!tunersArr.length) {
-            var noT = document.createElement('small');
-            noT.textContent = 'No tuners';
-            card.appendChild(noT);
-            tunersEl.appendChild(card);
-            continue;
-          }
-          for (var k = 0; k < tunersArr.length; k++) {
-            var t = tunersArr[k];
-            var line = document.createElement('small');
+          for (const t of dev.offline || !tunersArr.length ? [null] : tunersArr) {
+            const row = document.createElement('div');
+            row.className = 'listItem listItem-border';
+            const body = listBody(row, 'HDHomeRun ' + dev.device + (t ? ' · ' + t.resource : ''));
+            const line = document.createElement('div');
+            line.className = 'listItemBodyText secondary';
+            body.appendChild(line);
+            tunersEl.appendChild(row);
+            if (!t) {
+              line.textContent = dev.offline ? 'Offline' : 'No tuners';
+              continue;
+            }
             var parts = [];
-            parts.push(t.resource);
             if (t.name) parts.push(t.name);
             parts.push(t.channel != null ? 'Ch ' + t.channel : 'No channel reported');
             parts.push(t.strength != null ? 'Strength: ' + t.strength + '%' : 'Strength: n/a');
             parts.push(t.quality != null ? 'Quality: ' + t.quality + '%' : 'Quality: n/a');
             parts.push(t.symbol != null ? 'Symbols: ' + t.symbol + '%' : 'Symbols: n/a');
             if (t.rate != null) parts.push('Rate: ' + (t.rate / 1e6).toFixed(1) + ' Mbps');
-            line.textContent = parts.join(' | ');
-            card.appendChild(line);
+            line.textContent = parts.join(' · ');
           }
-          tunersEl.appendChild(card);
         }
       }
     }).catch(function(err) {

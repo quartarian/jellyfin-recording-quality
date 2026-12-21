@@ -1,8 +1,42 @@
+function healthButton(classes) {
+  // Jellyfin Web's custom-elements polyfill only accepts the legacy string type extension.
+  const button = document.createElement('button', 'emby-button');
+  button.type = 'button';
+  button.className = classes + ' emby-button';
+  return button;
+}
+
+function healthIcon(element, name) {
+  // Jellyfin supplies Material icons via class names. Keep text in the standalone page.
+  if (!customElements.get('emby-button')) return;
+  const icon = document.createElement('span');
+  icon.className = 'material-icons ' + name;
+  icon.setAttribute('aria-hidden', 'true');
+  element.replaceChildren(icon);
+}
+
+function themeColors(el) {
+  const ink = getComputedStyle(el).color;
+  for (let node = el; node; node = node.parentElement) {
+    const background = getComputedStyle(node).backgroundColor;
+    if (background !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(background)) {
+      return {ink, background};
+    }
+  }
+  return {ink, background:getComputedStyle(document.body).backgroundColor};
+}
+
 function drawReport(detail, record, saved, onChange) {
   const d = record.d, p = record.p, el = detail;
   el.textContent = '';
-  const h2 = document.createElement('h2'); h2.textContent = record.title || ''; el.appendChild(h2);
-  const pp = document.createElement('p'); pp.textContent = record.path || ''; el.appendChild(pp);
+  const heading = document.createElement('div');
+  heading.className = 'sectionTitleContainer flex align-items-center';
+  const h2 = document.createElement('h2');
+  h2.className = 'sectionTitle';
+  h2.textContent = record.title || '';
+  heading.appendChild(h2);
+  el.appendChild(heading);
+  const pp = document.createElement('p'); pp.className = 'secondaryText'; pp.textContent = record.path || ''; el.appendChild(pp);
   if (record.dateLabel) {
     const dt = document.createElement('p'); dt.textContent = record.dateLabel; el.appendChild(dt);
   }
@@ -10,19 +44,30 @@ function drawReport(detail, record, saved, onChange) {
   // translates dollar-brace strings), image hides itself on load error.
   if (record.mediaUrl && record.imageUrl) {
     const link = document.createElement('a'); link.href = record.mediaUrl;
-    link.className = 'media-link';
+    link.className = 'media-link button-link emby-button';
     const img = document.createElement('img'); img.src = record.imageUrl; img.alt = '';
     img.addEventListener('error', () => { img.hidden = true; });
     const txt = document.createElement('span'); txt.textContent = 'View in Jellyfin';
     link.appendChild(img); link.appendChild(txt); el.appendChild(link);
   }
   const note = document.createElement('p');
+  note.className = 'fieldDescription';
   note.textContent = record.samples && record.samples.length
     ? 'Signal readings captured by the HDHomeRun during recording.'
     : 'Historical scan report. No HDHomeRun signal history. Timing is approximate.';
   el.appendChild(note);
   const cards = document.createElement('div'); cards.className = 'cards'; el.appendChild(cards);
-  function card(b, s) { const a = document.createElement('article'); const bb = document.createElement('b'); bb.textContent = b; const sm = document.createElement('small'); sm.textContent = s; a.appendChild(bb); a.appendChild(sm); cards.appendChild(a); }
+  function card(b, s) {
+    const a = document.createElement('article');
+    a.className = 'paperList';
+    const bb = document.createElement('b');
+    bb.textContent = b;
+    const sm = document.createElement('small');
+    sm.className = 'secondaryText';
+    sm.textContent = s;
+    a.append(bb, sm);
+    cards.appendChild(a);
+  }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
   function fmt(s) {
     if (s == null) return '—';
@@ -82,19 +127,20 @@ function drawReport(detail, record, saved, onChange) {
     const truncated = hasDamage && dm.length >= 3000;
     const end = truncated ? Math.min(maxSec + 1, dur - tail) : dur - tail;
     const hint = document.createElement('p');
+    hint.className = 'fieldDescription';
     hint.textContent = 'Tap to select a second. Pinch to zoom, then swipe left or right to scroll. Gray areas were not measured. ' +
       (truncated ? 'This scan saved only its first 3,000 affected seconds.' : '');
     el.appendChild(hint);
     const lanes = [];
     if (samples && samples.length) {
-      lanes.push({ name: 'Signal strength', idx: 1, kind: 'signal', color: 'rgba(0,220,220,0.7)' });
-      lanes.push({ name: 'Signal quality', idx: 2, kind: 'signal', color: 'rgba(255,120,100,0.7)' });
-      lanes.push({ name: 'Symbol quality', idx: 3, kind: 'signal', color: 'rgba(180,120,255,0.7)' });
+      lanes.push({ name: 'Signal strength', idx: 1, kind: 'signal', color: '#239a88' });
+      lanes.push({ name: 'Signal quality', idx: 2, kind: 'signal', color: '#c98138' });
+      lanes.push({ name: 'Symbol quality', idx: 3, kind: 'signal', color: '#9570cb' });
     }
     if (hasDamage) {
-      lanes.push({ name: 'Concealed Blocks', idx: 1, color: 'rgba(0,220,220,0.7)' });
-      lanes.push({ name: 'Video Errors', idx: 2, color: 'rgba(255,120,100,0.7)' });
-      if (d.audio_checked) lanes.push({ name: 'Audio Errors', idx: 3, color: 'rgba(180,120,255,0.7)' });
+      lanes.push({ name: 'Concealed Blocks', idx: 1, color: '#398ace' });
+      lanes.push({ name: 'Video Errors', idx: 2, color: '#d35c52' });
+      if (d.audio_checked) lanes.push({ name: 'Audio Errors', idx: 3, color: '#be609d' });
     }
     const W = 1000, H = 62;
     let cursor;
@@ -114,23 +160,29 @@ function drawReport(detail, record, saved, onChange) {
       const nm = document.createElement('span'); nm.textContent = ln.name;
       const bv = document.createElement('b'); bv.textContent = '—';
       lbl.appendChild(nm); lbl.appendChild(bv); plot.appendChild(lbl);
-      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.style.width = '100%'; cv.style.height = H + 'px';
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       plot.appendChild(cv); canvases.push(cv); labels.push(bv);
     });
     const blank = document.createElement('span'); plot.appendChild(blank);
     const axis = document.createElement('div'); axis.className = 'axis';
     const aS = document.createElement('span'), aM = document.createElement('span'), aE = document.createElement('span');
     axis.appendChild(aS); axis.appendChild(aM); axis.appendChild(aE); plot.appendChild(axis);
-    function drawLane(ci, ln) {
+    function drawLane(ci, ln, colors) {
       const cv = canvases[ci], ctx = cv.getContext('2d');
-      ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, W, H);
+      ctx.clearRect(0, 0, W, H); ctx.fillStyle = colors.background; ctx.fillRect(0, 0, W, H);
       const span = viewEnd - viewStart || 1;
-      for (let q = 1; q < 4; q++) { const x = Math.round(q * W / 4); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      ctx.save();
+      ctx.strokeStyle = colors.ink;
+      ctx.globalAlpha = .15;
+      for (let q = 1; q < 4; q++) { const x = Math.round(q * W / 4); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      ctx.fillStyle = colors.ink;
+      ctx.globalAlpha = .2;
+      ctx.fillRect(0, H - 1, W, 1);
       if (ln.kind !== 'signal') {
-        ctx.fillStyle = '#465369';
         if (skip > viewStart) ctx.fillRect(0,0,(skip-viewStart)*W/span,H);
         if (end < viewEnd) ctx.fillRect((end-viewStart)*W/span,0,W,H);
       }
+      ctx.globalAlpha = 1;
       if (ln.kind === 'signal') {
         const crow = sampleMap.get(cursor);
         let label = 'No data';
@@ -150,7 +202,7 @@ function drawReport(detail, record, saved, onChange) {
             const y = H - 2 - row[ln.idx] / 100 * (H - 4);
             ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
           } else if (row[5] !== 0) {
-            ctx.fillStyle = '#465369'; ctx.fillRect(x1, 0, x2 - x1, H);
+            ctx.globalAlpha = .2; ctx.fillRect(x1, 0, x2 - x1, H); ctx.globalAlpha = 1;
           }
         });
       } else {
@@ -167,7 +219,9 @@ function drawReport(detail, record, saved, onChange) {
       });
       }
       const cx = Math.round((cursor - viewStart) / span * W);
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+      ctx.globalAlpha = .8;
+      ctx.strokeStyle = colors.ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+      ctx.restore();
     }
     const minWidth = 5;
     const clampWidth = n => Math.max(minWidth, Math.min(dur, Math.round(n)));
@@ -183,7 +237,8 @@ function drawReport(detail, record, saved, onChange) {
         setWindow(cursor < viewStart ? cursor : cursor - width + 1, width);
       }
       aS.textContent = fmt(viewStart); aM.textContent = fmt(Math.round((viewStart + viewEnd) / 2)); aE.textContent = fmt(viewEnd);
-      lanes.forEach((ln, i) => drawLane(i, ln));
+      const colors = themeColors(plot);
+      lanes.forEach((ln, i) => drawLane(i, ln, colors));
       out.textContent = fmt(cursor);
       zoomIn.disabled = width <= minWidth;
       zoomOut.disabled = whole.disabled = width === dur;
@@ -196,8 +251,11 @@ function drawReport(detail, record, saved, onChange) {
       setWindow(cursor - Math.floor(width / 2), width);
       update();
     }
-    function zoomBtn(label, factor) {
-      const b = document.createElement('button'); b.textContent = label;
+    function zoomBtn(label, factor, icon) {
+      const b = healthButton('paper-icon-button-light');
+      b.textContent = b.title = label;
+      b.setAttribute('aria-label', label);
+      healthIcon(b, icon);
       b.addEventListener('click', () => zoomTo(factor ? (viewEnd - viewStart) * factor : dur));
       tools.appendChild(b); return b;
     }
@@ -205,9 +263,9 @@ function drawReport(detail, record, saved, onChange) {
         saved.cursor >= saved.viewStart && saved.cursor < saved.viewEnd) {
       ({cursor, viewStart, viewEnd} = saved);
     }
-    const whole = zoomBtn('Whole', null);
-    const zoomOut = zoomBtn('− Zoom out', 2);
-    const zoomIn = zoomBtn('+ Zoom in', .5);
+    const whole = zoomBtn('Whole', null, 'fit_screen');
+    const zoomOut = zoomBtn('− Zoom out', 2, 'zoom_out');
+    const zoomIn = zoomBtn('+ Zoom in', .5, 'zoom_in');
     tools.appendChild(out); el.appendChild(tools); el.appendChild(plot);
     plot.addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -318,7 +376,7 @@ function drawReport(detail, record, saved, onChange) {
         if (ok) moments.push(s);
       }
       moments.forEach(s => {
-        const b = document.createElement('button'); b.textContent = fmt(s);
+        const b = healthButton('raised'); b.textContent = fmt(s);
         b.addEventListener('click', () => { cursor = s; zoomTo(Math.min(viewEnd - viewStart, 60)); });
         evDiv.appendChild(b);
       });
