@@ -109,15 +109,12 @@ function drawReport(detail, record, saved, onChange) {
       aS.textContent = fmt(viewStart); aM.textContent = fmt(Math.round((viewStart + viewEnd) / 2)); aE.textContent = fmt(viewEnd);
       lanes.forEach((ln, i) => drawLane(i, ln));
       out.textContent = fmt(cursor);
-      visible.textContent = 'Showing ' + (width >= 60 ? Math.floor(width/60) + ' min ' : '') +
-        (width % 60 ? (width % 60) + ' s' : '');
       zoomIn.disabled = width <= minWidth;
       zoomOut.disabled = whole.disabled = width === dur;
       if (persist) onChange({cursor, viewStart, viewEnd});
     }
     const tools = document.createElement('div'); tools.className = 'tools';
     const out = document.createElement('output'); out.textContent = fmt(0);
-    const visible = document.createElement('small');
     function zoomTo(seconds) {
       const width = clampWidth(seconds);
       setWindow(cursor - Math.floor(width / 2), width);
@@ -135,23 +132,13 @@ function drawReport(detail, record, saved, onChange) {
     const whole = zoomBtn('Whole', null);
     const zoomOut = zoomBtn('− Zoom out', 2);
     const zoomIn = zoomBtn('+ Zoom in', .5);
-    tools.appendChild(visible);
-    function step(delta) {
-      cursor = Math.round(cursor) + delta;
-      update();
-    }
-    for (const delta of [-1, 1]) {
-      const button = document.createElement('button');
-      button.textContent = delta < 0 ? '← 1 s' : '1 s →';
-      button.addEventListener('click', () => step(delta));
-      tools.appendChild(button);
-    }
     tools.appendChild(out); el.appendChild(tools); el.appendChild(plot);
     plot.addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
-        step(e.key === 'ArrowRight' ? 1 : -1);
+        cursor += e.key === 'ArrowRight' ? 1 : -1;
+        update();
       } else if (e.key === '+' || e.key === '=' || e.key === '-') {
         e.preventDefault();
         (e.key === '-' ? zoomOut : zoomIn).click();

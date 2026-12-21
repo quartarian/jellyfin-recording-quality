@@ -68,9 +68,9 @@ with sync_playwright() as runner:
     assert zoom_out.is_disabled()
     zoom_in.click()
     zoom_in.click()
-    assert page.locator('.tools small').inner_text() == 'Showing 15 min'
+    assert page.locator('.axis span').all_inner_texts() == ['0:30', '8:00', '15:30']
     zoom_out.click()
-    assert page.locator('.tools small').inner_text() == 'Showing 30 min'
+    assert page.locator('.axis span').all_inner_texts() == ['0:00', '15:00', '30:00']
     page.locator('canvas').first.click()
     plot = page.locator('.plot')
     before = page.locator("output").inner_text()
@@ -87,7 +87,7 @@ with sync_playwright() as runner:
     assert page.locator('[data-rh=search]').input_value() == 'Testorama'
     page.evaluate('history.forward()')
     page.locator('[data-rh=detail]').wait_for(state='visible')
-    assert page.locator('.tools small').inner_text() == 'Showing 30 min'
+    assert page.locator('.axis span').all_inner_texts() == ['0:00', '15:00', '30:00']
     assert page.locator('output').inner_text() == pinned_output
     assert page.evaluate("history.state.key === 'jellyfin' && history.state.idx === 7")
     page.locator('[data-rh=search]').fill('')

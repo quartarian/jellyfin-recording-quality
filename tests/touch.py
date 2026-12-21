@@ -19,10 +19,6 @@ with sync_playwright() as runner:
     y = box['y'] + 24
     page.touchscreen.tap(box['x'] + box['width'] * 30.8 / 60, y)
     assert time.inner_text() == '8:01'
-    page.get_by_text('← 1 s', exact=True).tap()
-    assert time.inner_text() == '8:00'
-    page.get_by_text('1 s →', exact=True).tap()
-    assert time.inner_text() == '8:01'
 
     client = page.context.new_cdp_session(page)
     def swipe(start, end):
@@ -52,14 +48,12 @@ with sync_playwright() as runner:
         client.send('Input.dispatchTouchEvent', {'type':'touchEnd', 'touchPoints':[]})
 
     pinch(.25, .75)
-    assert page.locator('.tools small').inner_text() == 'Showing 20 s'
-    assert page.locator('.axis span').first.inner_text() == '7:50'
+    assert page.locator('.axis span').all_inner_texts() == ['7:50', '8:00', '8:10']
     assert time.inner_text() == '8:01'
     pinch(.75, .25)
-    assert page.locator('.tools small').inner_text() == 'Showing 1 min'
-    assert page.locator('.axis span').first.inner_text() == '7:30'
+    assert page.locator('.axis span').all_inner_texts() == ['7:30', '8:00', '8:30']
     assert page.evaluate('visualViewport.scale') == 1
     page.get_by_role('button', name='Whole', exact=True).tap()
-    assert page.locator('.tools small').inner_text() == 'Showing 60 min'
+    assert page.locator('.axis span').all_inner_texts() == ['0:00', '30:00', '60:00']
     browser.close()
     print('Touch navigation passed')
