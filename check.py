@@ -48,6 +48,7 @@ with sync_playwright() as runner:
     if not dashboard.exists():
         subprocess.run([sys.executable, "assemble.py"], cwd=ROOT, check=True)
     page.goto(dashboard.resolve().as_uri())
+    page.evaluate("history.replaceState({ key: 'jellyfin', idx: 7 }, '')")
     page.locator("#RecordingHealthPage").dispatch_event("pageshow")
     page.set_default_timeout(3000)
     page.get_by_text("Test timer", exact=False).first.wait_for()
@@ -72,6 +73,16 @@ with sync_playwright() as runner:
     for width in (320, 1280):
         page.set_viewport_size({"width": width, "height": 800})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    # Back hides the detail again; Forward restores it with zoom/cursor state.
+    pinned_output = page.locator('output').inner_text()
+    page.evaluate('history.back()')
+    page.locator('[data-rh=detail]').wait_for(state='hidden')
+    assert page.locator('[data-rh=search]').input_value() == 'Testorama'
+    page.evaluate('history.forward()')
+    page.locator('[data-rh=detail]').wait_for(state='visible')
+    assert page.get_by_role('button', name='1 min', exact=True).get_attribute('aria-pressed') == 'true'
+    assert page.locator('output').inner_text() == pinned_output
+    assert page.evaluate("history.state.key === 'jellyfin' && history.state.idx === 7")
     page.locator('[data-rh=search]').fill('')
     page.locator('[data-rh=files]').set_input_files({
         "name": "fixture.jsonl", "mimeType": "text/plain",
