@@ -54,6 +54,6 @@ with sync_playwright() as runner:
     assert page.locator('.axis span').all_inner_texts() == ['7:30', '8:00', '8:30']
     assert page.evaluate('visualViewport.scale') == 1
     page.get_by_role('button', name='Whole', exact=True).tap()
-    assert page.locator('.axis span').all_inner_texts() == ['0:00', '30:00', '60:00']
+    assert page.locator('.axis span').all_inner_texts() == ['0:00', '30:00', '1:00:00']
     browser.close()
     print('Touch navigation passed')

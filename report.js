@@ -7,7 +7,15 @@ function drawReport(detail, record, saved, onChange) {
   const cards = document.createElement('div'); cards.className = 'cards'; el.appendChild(cards);
   function card(b, s) { const a = document.createElement('article'); const bb = document.createElement('b'); bb.textContent = b; const sm = document.createElement('small'); sm.textContent = s; a.appendChild(bb); a.appendChild(sm); cards.appendChild(a); }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
-  function fmt(s) { if (s == null) return '—'; s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function fmt(s) {
+    if (s == null) return '—';
+    s = Math.round(s);
+    const hours = Math.floor(s / 3600);
+    const minutes = Math.floor(s / 60) % 60;
+    const seconds = String(s % 60).padStart(2, '0');
+    return hours ? hours + ':' + String(minutes).padStart(2, '0') + ':' + seconds
+      : minutes + ':' + seconds;
+  }
   const complete = d && !d.error && !d.incomplete && !d.ffmpeg_exit;
   if (complete) {
     const dur = num(d.duration_s) || 0;
