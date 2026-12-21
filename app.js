@@ -319,7 +319,8 @@ function initHealth(root, api) {
     var mode = filterEl ? filterEl.value : 'issues';
     filtered = allRecords.filter(function(r) {
       if (q && r.path.toLowerCase().indexOf(q) === -1) return false;
-      if (mode === 'issues' && !r.issues) return false;
+      // Recordings not yet analyzed aren't known to be healthy, so keep them visible.
+      if (mode === 'issues' && !r.issues && !(r.c && !r.d)) return false;
       if (mode === 'partial' && !r.partial) return false;
       return true;
     });

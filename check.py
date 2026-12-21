@@ -50,8 +50,12 @@ with sync_playwright() as runner:
            min_strength:90,min_quality:90,min_symbol:100,symbol_dips:0},
           {capture_id:2,item_id:null,path:'live.ts',size:null,title:'Live show',channel:'3.1',started_at:'2024-02-13T12:00:00Z',
            ended_at:null,status:'recording',tuner:'tuner0',seconds:20,samples:3,coverage:0.1,
-           min_strength:80,min_quality:60,min_symbol:62,symbol_dips:1}],
+           min_strength:80,min_quality:60,min_symbol:62,symbol_dips:1},
+          {capture_id:3,item_id:null,path:'quiet.ts',size:5,title:'Quiet show',channel:'8.3',started_at:'2023-02-13T12:00:00Z',
+           ended_at:'2023-02-13T12:01:00Z',status:'completed',tuner:'tuner0',seconds:60,samples:60,coverage:1,
+           min_strength:84,min_quality:64,min_symbol:100,symbol_dips:0}],
         'RecordingHealth/Captures/1/Samples': [[0,90,90,100,3e6,0]],
+        'RecordingHealth/Captures/3/Samples': [[0,84,64,100,4e5,0]],
         'RecordingHealth/Captures/2/Samples': [[0,95,90,100,3e6,0],[5,80,60,62,3e6,0],[6,null,null,null,null,2]]
       })[path],
       ajax: async req => req.url === 'packets' ? '' : [
@@ -79,9 +83,11 @@ with sync_playwright() as runner:
         page.locator('[data-rh=returnList]').click()
         listing.wait_for(state='visible')
     assert mode.input_value() == 'issues'
-    assert rows.count() == 2 and 'old.ts' in rows.first.inner_text()
-    assert 'Live show' in rows.last.inner_text() and 'Recording' in rows.last.inner_text()
-    assert summary_counts(page)['Total'] == 3
+    # Default view: issues plus recordings not yet analyzed, even with clean signal.
+    assert rows.count() == 3 and 'old.ts' in rows.first.inner_text()
+    assert 'Live show' in rows.nth(1).inner_text() and 'Recording' in rows.nth(1).inner_text()
+    assert 'Quiet show' in rows.last.inner_text() and 'Not analyzed' in rows.last.inner_text()
+    assert summary_counts(page)['Total'] == 4
     mode.select_option('all')
     newest = page.locator('[data-rh=list] button').first
     newest.locator('.healthy').wait_for()
@@ -95,7 +101,7 @@ with sync_playwright() as runner:
     following.click()
     assert page.locator('[data-rh=detail] h2').inner_text() == 'old.ts'
     following.click()
-    assert following.is_disabled() and page.locator('[data-rh=detail] h2').inner_text() == 'Live show'
+    assert page.locator('[data-rh=detail] h2').inner_text() == 'Live show'
     page.locator('[data-rh=detail] canvas').first.wait_for()
     assert page.locator('[data-rh=detail] canvas').count() == 3
     reception = page.locator('[data-rh=detail] article').filter(has_text='Reception').inner_text()
