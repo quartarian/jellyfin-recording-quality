@@ -10,7 +10,7 @@ with sync_playwright() as runner:
     page.locator('[data-rh=files]').set_input_files(root / 'tests/fixtures/synthetic_decode.jsonl')
     page.locator('[data-rh=list] button').first.tap()
     assert '25 of 60 minutes' in page.locator('[data-rh=detail]').inner_text()
-    page.get_by_role('button', name='1 min', exact=True).tap()
+    page.locator('.events button').first.tap()
     lane = page.locator('canvas').first
     lane.scroll_into_view_if_needed()
     box = lane.bounding_box()
@@ -40,5 +40,26 @@ with sync_playwright() as runner:
     swipe(.25, .75)
     assert time.inner_text() == '8:01'
     assert page.locator('.axis span').first.inner_text() == '7:30'
+
+    def pinch(start, end):
+        for i in range(7):
+            radius = (start + (end-start)*i/6) / 2
+            client.send('Input.dispatchTouchEvent', {
+                'type': 'touchStart' if i == 0 else 'touchMove',
+                'touchPoints': [{'id': j, 'x':box['x'] + box['width']*x, 'y':y}
+                                for j, x in enumerate([.5-radius, .5+radius])]
+            })
+        client.send('Input.dispatchTouchEvent', {'type':'touchEnd', 'touchPoints':[]})
+
+    pinch(.25, .75)
+    assert page.locator('.tools small').inner_text() == 'Showing 20 s'
+    assert page.locator('.axis span').first.inner_text() == '7:50'
+    assert time.inner_text() == '8:01'
+    pinch(.75, .25)
+    assert page.locator('.tools small').inner_text() == 'Showing 1 min'
+    assert page.locator('.axis span').first.inner_text() == '7:30'
+    assert page.evaluate('visualViewport.scale') == 1
+    page.get_by_role('button', name='Whole', exact=True).tap()
+    assert page.locator('.tools small').inner_text() == 'Showing 60 min'
     browser.close()
     print('Touch navigation passed')

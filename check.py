@@ -63,7 +63,14 @@ with sync_playwright() as runner:
     assert page.locator('.label b').first.inner_text() == '42 · max 42'
     gap_card = page.locator('[data-rh=detail] article').filter(has_text='Suspected gaps')
     assert gap_card.count() == 1 and '102s' in gap_card.inner_text()
-    page.get_by_role('button', name='1 min', exact=True).click()
+    zoom_in = page.get_by_role('button', name='+ Zoom in', exact=True)
+    zoom_out = page.get_by_role('button', name='− Zoom out', exact=True)
+    assert zoom_out.is_disabled()
+    zoom_in.click()
+    zoom_in.click()
+    assert page.locator('.tools small').inner_text() == 'Showing 15 min'
+    zoom_out.click()
+    assert page.locator('.tools small').inner_text() == 'Showing 30 min'
     page.locator('canvas').first.click()
     plot = page.locator('.plot')
     before = page.locator("output").inner_text()
@@ -80,7 +87,7 @@ with sync_playwright() as runner:
     assert page.locator('[data-rh=search]').input_value() == 'Testorama'
     page.evaluate('history.forward()')
     page.locator('[data-rh=detail]').wait_for(state='visible')
-    assert page.get_by_role('button', name='1 min', exact=True).get_attribute('aria-pressed') == 'true'
+    assert page.locator('.tools small').inner_text() == 'Showing 30 min'
     assert page.locator('output').inner_text() == pinned_output
     assert page.evaluate("history.state.key === 'jellyfin' && history.state.idx === 7")
     page.locator('[data-rh=search]').fill('')

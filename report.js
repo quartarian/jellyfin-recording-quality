@@ -40,7 +40,7 @@ function drawReport(detail, record, saved, onChange) {
     const truncated = dm.length >= 3000;
     const end = truncated ? Math.min(maxSec + 1, dur - tail) : dur - tail;
     const hint = document.createElement('p');
-    hint.textContent = 'Tap to select a second. Zoom in and swipe left or right to scroll. Gray areas were not measured. ' +
+    hint.textContent = 'Tap to select a second. Pinch to zoom, then swipe left or right to scroll. Gray areas were not measured. ' +
       (truncated ? 'This scan saved only its first 3,000 affected seconds.' : '');
     el.appendChild(hint);
     const lanes = [
@@ -93,42 +93,49 @@ function drawReport(detail, record, saved, onChange) {
       const cx = Math.round((cursor - viewStart) / span * W);
       ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
     }
-    let zoom = 'Whole';
+    const minWidth = 5;
+    const clampWidth = n => Math.max(minWidth, Math.min(dur, Math.round(n)));
+    function setWindow(start, width) {
+      viewStart = Math.max(0, Math.min(dur - width, Math.round(start)));
+      viewEnd = viewStart + width;
+    }
     function update(persist = true) {
       cursor = Math.max(0, Math.min(Math.round(cursor), dur - 1));
       const width = viewEnd - viewStart;
       plot.classList.toggle('pannable', width < dur);
       if (cursor < viewStart || cursor >= viewEnd) {
-        viewStart = cursor < viewStart ? cursor : cursor - width + 1;
-        viewEnd = viewStart + width;
+        setWindow(cursor < viewStart ? cursor : cursor - width + 1, width);
       }
       aS.textContent = fmt(viewStart); aM.textContent = fmt(Math.round((viewStart + viewEnd) / 2)); aE.textContent = fmt(viewEnd);
       lanes.forEach((ln, i) => drawLane(i, ln));
       out.textContent = fmt(cursor);
-      if (persist) onChange({cursor, viewStart, viewEnd, zoom});
+      visible.textContent = 'Showing ' + (width >= 60 ? Math.floor(width/60) + ' min ' : '') +
+        (width % 60 ? (width % 60) + ' s' : '');
+      zoomIn.disabled = width <= minWidth;
+      zoomOut.disabled = whole.disabled = width === dur;
+      if (persist) onChange({cursor, viewStart, viewEnd});
     }
     const tools = document.createElement('div'); tools.className = 'tools';
     const out = document.createElement('output'); out.textContent = fmt(0);
-    function zoomBtn(label, span) {
+    const visible = document.createElement('small');
+    function zoomTo(seconds) {
+      const width = clampWidth(seconds);
+      setWindow(cursor - Math.floor(width / 2), width);
+      update();
+    }
+    function zoomBtn(label, factor) {
       const b = document.createElement('button'); b.textContent = label;
-      b.setAttribute('aria-pressed', String(zoom === label));
-      b.addEventListener('click', () => {
-        zoom = label;
-        viewStart = Math.max(0, cursor - Math.floor(span / 2));
-        viewEnd = Math.min(dur, viewStart + span);
-        viewStart = Math.max(0, viewEnd - span);
-        tools.querySelectorAll('[aria-pressed]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-        update();
-      });
+      b.addEventListener('click', () => zoomTo(factor ? (viewEnd - viewStart) * factor : dur));
       tools.appendChild(b); return b;
     }
     if (saved && saved.viewStart >= 0 && saved.viewEnd <= dur &&
         saved.cursor >= saved.viewStart && saved.cursor < saved.viewEnd) {
-      ({cursor, viewStart, viewEnd, zoom} = saved);
+      ({cursor, viewStart, viewEnd} = saved);
     }
-    zoomBtn('Whole', dur);
-    zoomBtn('5 min', 300);
-    const minute = zoomBtn('1 min', 60);
+    const whole = zoomBtn('Whole', null);
+    const zoomOut = zoomBtn('− Zoom out', 2);
+    const zoomIn = zoomBtn('+ Zoom in', .5);
+    tools.appendChild(visible);
     function step(delta) {
       cursor = Math.round(cursor) + delta;
       update();
@@ -145,35 +152,74 @@ function drawReport(detail, record, saved, onChange) {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
         step(e.key === 'ArrowRight' ? 1 : -1);
+      } else if (e.key === '+' || e.key === '=' || e.key === '-') {
+        e.preventDefault();
+        (e.key === '-' ? zoomOut : zoomIn).click();
       }
     });
     // Anchor the scrubber on screen while all lanes move together. Persist
     // once per gesture so dragging never floods the browser history API.
-    let drag = null;
+    const pointers = new Map();
+    let drag, pinch;
+    function geometry() {
+      const [a, b] = pointers.values();
+      const rect = drag.rect;
+      return {
+        distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        center: ((a.x + b.x) / 2 - rect.left) / rect.width
+      };
+    }
+    function beginDrag(point, rect, moved) {
+      drag = {x:point.x, y:point.y, rect, start:viewStart,
+        width:viewEnd-viewStart, second:cursor, moved};
+    }
     plot.addEventListener('pointerdown', e => {
-      if (!e.isPrimary || e.button !== 0 || !canvases.includes(e.target)) return;
-      const rect = e.target.getBoundingClientRect();
-      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, rect, start:viewStart,
-        width:viewEnd-viewStart, second:cursor, moved:false};
+      if (e.button !== 0 || pointers.size >= 2 || !canvases.includes(e.target)) return;
+      const point = {x:e.clientX, y:e.clientY};
+      pointers.set(e.pointerId, point);
       e.target.setPointerCapture(e.pointerId);
+      if (pointers.size === 1) {
+        beginDrag(point, e.target.getBoundingClientRect(), false);
+      } else {
+        const {distance, center} = geometry();
+        const width = viewEnd - viewStart;
+        pinch = {distance, width, anchor:viewStart + center * width, second:cursor};
+      }
     });
     function pan(e) {
-      if (drag?.id !== e.pointerId) return;
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if (pinch) {
+        // Derive each frame from the original span to avoid cumulative rounding.
+        const {distance, center} = geometry();
+        const width = clampWidth(pinch.width * pinch.distance / distance);
+        setWindow(pinch.anchor - center * width, width);
+        cursor = pinch.second >= viewStart && pinch.second < viewEnd ? pinch.second :
+          Math.max(viewStart, Math.min(viewEnd - 1, Math.round(pinch.anchor)));
+        update(false);
+        return;
+      }
       const dx = drag.x - e.clientX;
       if (!drag.moved && Math.abs(dx) < 6) return;
       drag.moved = true;
       const offset = Math.round(dx * drag.width / drag.rect.width);
-      const start = Math.max(0, Math.min(dur - drag.width, drag.start + offset));
-      if (start === viewStart) return;
-      viewStart = start;
-      viewEnd = start + drag.width;
-      cursor = drag.second + start - drag.start;
+      const previous = viewStart;
+      setWindow(drag.start + offset, drag.width);
+      if (previous === viewStart) return;
+      cursor = drag.second + viewStart - drag.start;
       update(false);
     }
     plot.addEventListener('pointermove', pan);
     function finish(e) {
-      if (drag?.id !== e.pointerId) return;
+      if (!pointers.has(e.pointerId)) return;
       if (e.type === 'pointerup') pan(e);
+      pointers.delete(e.pointerId);
+      if (pointers.size) {
+        pinch = null;
+        // The remaining finger can pan immediately, but lifting it isn't a tap.
+        beginDrag(pointers.values().next().value, drag.rect, true);
+        return;
+      }
       const gesture = drag;
       drag = null;
       if (!gesture.moved) {
@@ -202,7 +248,7 @@ function drawReport(detail, record, saved, onChange) {
       }
       moments.forEach(s => {
         const b = document.createElement('button'); b.textContent = fmt(s);
-        b.addEventListener('click', () => { cursor = s; minute.click(); });
+        b.addEventListener('click', () => { cursor = s; zoomTo(Math.min(viewEnd - viewStart, 60)); });
         evDiv.appendChild(b);
       });
       el.appendChild(evDiv);
