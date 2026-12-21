@@ -6,6 +6,7 @@ Jellyfin **10.11.6** server plugin for administrators. Open **Dashboard → Plug
 
 - **Live:** Jellyfin's in-progress DVR timers and current HDHomeRun readings from the configured tuners' `/status.json`. Devices must be reachable from the Jellyfin server. Idle tuners may only report their resource name.
 - **Archive:** browse scan snapshots, filter by issues and inspect per-second picture, concealment and audio events. The existing scans do not include historical tuner samples or packet timestamps. Current signal readings are never attached to old recordings.
+- **Navigation:** Back and Forward revisit report selections and list pages, retaining search, filters, zoom and the selected second. The dashboard keeps Jellyfin's URL unchanged. Local file selections last only for the current dashboard session.
 - **Limits:** this dashboard does not start scans or record new telemetry. Archive titles may have moved or been deleted. A picture grade applies only to video. Missing packet checks and unavailable audio are not evidence of a clean recording.
 
 ## Manual install

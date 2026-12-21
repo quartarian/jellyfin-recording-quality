@@ -2,6 +2,7 @@ function initHealth(root, api) {
   var liveTimer = null, liveGen = 0, allRecords = [], filtered = [], page = 0, perPage = 8;
   var $ = function(sel) { return root.querySelector('[data-rh="' + sel + '"]'); };
   let archiveGen = 0;
+  let source = 'server', route, selected = null, graph = null;
   var setText = function(sel, txt) { var el = $(sel); if (el) el.textContent = txt; };
   var basename = function(p) { return p ? p.replace(/\\/g, '/').replace(/\/+$/, '').split('/').pop() || p : ''; };
 
@@ -155,18 +156,81 @@ function initHealth(root, api) {
     updatePagination();
   }
 
+  // Jellyfin owns the URL and router state. Keep plugin navigation in one
+  // namespaced field and never copy the report payload into history.
+  function saveView(push = false) {
+    if (!route || location.href !== route) return;
+    const recordingHealth = {
+      source, search: $('search').value, filter: $('filter').value,
+      page, selected, graph
+    };
+    const state = { ...history.state, recordingHealth };
+    if (push) history.pushState(state, '');
+    else history.replaceState(state, '');
+  }
+
+  function showReport(rec, savedGraph) {
+    const detail = $('detail');
+    detail.hidden = false;
+    drawReport(detail, rec, savedGraph, view => {
+      graph = view;
+      saveView();
+    });
+    detail.focus({preventScroll:true});
+    detail.scrollIntoView({block:'start'});
+  }
+
   function onRowClick(e) {
-    var btn = e.currentTarget;
-    var idx = parseInt(btn.getAttribute('data-idx'), 10);
-    var rec = filtered[idx];
+    const rec = filtered[Number(e.currentTarget.dataset.idx)];
     if (!rec) return;
-    var det = $('detail');
-    if (det) {
-      det.removeAttribute('hidden');
-      if (typeof drawReport === 'function') drawReport(det, rec);
-      det.focus();
-      det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const size = rec.d?.size ?? rec.p.bytes;
+    if (selected?.path === rec.path && selected.size === size) {
+      $('detail').scrollIntoView({block:'start'});
+      return;
     }
+    selected = {path:rec.path, size};
+    graph = null;
+    saveView(true);
+    showReport(rec, null);
+  }
+
+  function restoreView(state, navigating = false) {
+    const previous = selected;
+    const view = state?.source === source ? state : null;
+    $('search').value = view?.search ?? '';
+    $('filter').value = view?.filter ?? 'all';
+    applyFilter(view?.page ?? 0);
+    const target = view?.selected;
+    const rec = target && filtered.find(r => r.path === target.path &&
+      (r.d?.size ?? r.p?.bytes) === target.size);
+    if (rec) {
+      selected = target;
+      graph = view.graph;
+      showReport(rec, graph);
+    } else if (navigating) {
+      const idx = filtered.findIndex(r => r.path === previous?.path &&
+        (r.d?.size ?? r.p?.bytes) === previous?.size);
+      const row = $('list').querySelector(`[data-idx="${idx}"]`) || $('list').firstElementChild;
+      row?.focus({preventScroll:true});
+      row?.scrollIntoView({block:'nearest'});
+    }
+  }
+
+  function onPopState(event) {
+    if (root.isConnected && location.href === route && event.state?.recordingHealth) {
+      restoreView(event.state.recordingHealth, true);
+    }
+  }
+
+  function changePage(next) {
+    applyFilter(next);
+    saveView(true);
+    $('list').scrollIntoView({block:'start'});
+  }
+
+  function changeFilter() {
+    applyFilter();
+    saveView();
   }
 
   function updatePagination() {
@@ -179,7 +243,7 @@ function initHealth(root, api) {
     if (more) more.disabled = page >= totalPages - 1;
   }
 
-  function applyFilter() {
+  function applyFilter(requestedPage = 0) {
     var searchEl = $('search');
     var filterEl = $('filter');
     var q = searchEl ? searchEl.value.toLowerCase() : '';
@@ -190,11 +254,13 @@ function initHealth(root, api) {
       if (mode === 'partial' && !r.partial) return false;
       return true;
     });
-    page = 0;
+    page = Math.max(0, Math.min(requestedPage, Math.ceil(filtered.length / perPage) - 1));
+    selected = graph = null;
     renderSummary();
     renderList();
     var det = $('detail');
-    if (det) det.setAttribute('hidden', '');
+    det.hidden = true;
+    det.replaceChildren();
   }
 
   function loadArchive() {
@@ -208,6 +274,10 @@ function initHealth(root, api) {
     var p2 = api.ajax({ type: 'GET', url: api.getUrl('RecordingHealth/Reports', { packets: true }), dataType: 'text' });
     Promise.all([p1, p2]).then(function(results) {
       if (generation !== archiveGen) return;
+      if (source !== 'server') {
+        source = 'server';
+        changeFilter();
+      }
       var d1 = parseJsonLines(results[0]);
       var d2 = parseJsonLines(results[1]);
       var allDecode = d1.decodeRows.concat(d2.decodeRows);
@@ -216,14 +286,14 @@ function initHealth(root, api) {
       if (!allDecode.length && !allTransport.length) {
         setText('status', 'No server reports. Open local scan files or add JSONL snapshots to the server data folder.');
         allRecords = [];
-        applyFilter();
+        restoreView(history.state?.recordingHealth);
         return;
       }
       allRecords = mergeRecords(allDecode, allTransport);
       var statusParts = ['Archive loaded'];
       if (totalMalformed > 0) statusParts.push(totalMalformed + ' malformed entries skipped');
       setText('status', statusParts.join(', ') + '.');
-      applyFilter();
+      restoreView(history.state?.recordingHealth);
     }).catch(function(err) {
       if (generation === archiveGen) setText('status', 'Could not refresh server snapshot. Check administrator access and file size.');
     });
@@ -245,6 +315,7 @@ function initHealth(root, api) {
     }
     Promise.all(promises).then(function(texts) {
       if (generation !== archiveGen) return;
+      source = `local-${Date.now()}`;
       var allDecode = [], allTransport = [], totalMalformed = 0;
       for (var j = 0; j < texts.length; j++) {
         var parsed = parseJsonLines(texts[j]);
@@ -255,14 +326,14 @@ function initHealth(root, api) {
       if (!allDecode.length && !allTransport.length) {
         setText('status', 'No valid JSON Lines data in selected files.');
         allRecords = [];
-        applyFilter();
+        changeFilter();
         return;
       }
       allRecords = mergeRecords(allDecode, allTransport);
       var statusParts = ['Loaded from: ' + names.join(', ')];
       if (totalMalformed > 0) statusParts.push(totalMalformed + ' malformed entries skipped');
       setText('status', statusParts.join(', ') + '.');
-      applyFilter();
+      changeFilter();
     }).catch(function(err) {
       if (generation === archiveGen) setText('status', 'Could not open selected scan files.');
     });
@@ -370,11 +441,16 @@ function initHealth(root, api) {
   }
 
   function onPageshow(e) {
+    route = location.href;
+    window.addEventListener('popstate', onPopState);
+    if (!history.state?.recordingHealth) saveView();
     startPolling();
     loadArchive();
   }
 
   function onPagehide() {
+    window.removeEventListener('popstate', onPopState);
+    route = null;
     stopPolling();
     archiveGen++;
   }
@@ -399,18 +475,18 @@ function initHealth(root, api) {
 
   var searchInput = $('search');
   if (searchInput) {
-    searchInput.addEventListener('input', applyFilter);
+    searchInput.addEventListener('input', changeFilter);
   }
 
   var filterSelect = $('filter');
   if (filterSelect) {
-    filterSelect.addEventListener('change', applyFilter);
+    filterSelect.addEventListener('change', changeFilter);
   }
 
   var backBtn = $('back');
   if (backBtn) {
     backBtn.addEventListener('click', function() {
-      if (page > 0) { page--; renderList(); }
+      if (page > 0) changePage(page - 1);
     });
   }
 
@@ -418,7 +494,7 @@ function initHealth(root, api) {
   if (moreBtn) {
     moreBtn.addEventListener('click', function() {
       var totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
-      if (page < totalPages - 1) { page++; renderList(); }
+      if (page < totalPages - 1) changePage(page + 1);
     });
   }
 

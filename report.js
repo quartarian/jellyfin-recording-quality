@@ -1,4 +1,4 @@
-function drawReport(detail, record) {
+function drawReport(detail, record, saved, onChange) {
   const d = record.d, p = record.p, el = detail;
   el.textContent = '';
   const h2 = document.createElement('h2'); h2.textContent = record.title || ''; el.appendChild(h2);
@@ -46,7 +46,7 @@ function drawReport(detail, record) {
     ];
     if (d.audio_checked) lanes.push({ name: 'Audio Errors', idx: 3, color: 'rgba(180,120,255,0.7)' });
     const W = 1000, H = 62;
-    let cursor = skip;
+    let cursor;
     const secMap = new Map();
     entries.forEach(e => secMap.set(e[0], e));
     let viewStart = 0, viewEnd = dur;
@@ -86,7 +86,8 @@ function drawReport(detail, record) {
       const cx = Math.round((cursor + .5 - viewStart) / span * W);
       ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
     }
-    function update() {
+    let zoom = 'Whole';
+    function update(persist = true) {
       cursor = Math.max(0, Math.min(cursor, dur - 1));
       const width = viewEnd - viewStart;
       if (cursor < viewStart || cursor >= viewEnd) {
@@ -96,16 +97,28 @@ function drawReport(detail, record) {
       aS.textContent = fmt(viewStart); aM.textContent = fmt(Math.round((viewStart + viewEnd) / 2)); aE.textContent = fmt(viewEnd);
       lanes.forEach((ln, i) => drawLane(i, ln));
       out.textContent = fmt(cursor);
+      if (persist) onChange({cursor, viewStart, viewEnd, zoom});
     }
     const tools = document.createElement('div'); tools.className = 'tools';
     const out = document.createElement('output'); out.textContent = fmt(0);
     function zoomBtn(label, span) {
       const b = document.createElement('button'); b.textContent = label;
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', () => { viewStart = Math.max(0, cursor - Math.floor(span / 2)); viewEnd = Math.min(dur, viewStart + span); viewStart = Math.max(0, viewEnd - span); tools.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); update(); });
+      b.setAttribute('aria-pressed', String(zoom === label));
+      b.addEventListener('click', () => {
+        zoom = label;
+        viewStart = Math.max(0, cursor - Math.floor(span / 2));
+        viewEnd = Math.min(dur, viewStart + span);
+        viewStart = Math.max(0, viewEnd - span);
+        tools.querySelectorAll('[aria-pressed]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        update();
+      });
       tools.appendChild(b); return b;
     }
-    zoomBtn('Whole', dur).setAttribute('aria-pressed','true');
+    if (saved && saved.viewStart >= 0 && saved.viewEnd <= dur &&
+        saved.cursor >= saved.viewStart && saved.cursor < saved.viewEnd) {
+      ({cursor, viewStart, viewEnd, zoom} = saved);
+    }
+    zoomBtn('Whole', dur);
     zoomBtn('5 min', 300);
     const minute = zoomBtn('1 min', 60);
     const prevB = document.createElement('button'); prevB.textContent = '◀'; prevB.addEventListener('click', () => { cursor = Math.max(0, cursor - 1); update(); }); tools.appendChild(prevB);
@@ -124,9 +137,8 @@ function drawReport(detail, record) {
     }));
     const sorted = [...secMap.entries()].sort((a,b) =>
       b[1][1]-a[1][1] || b[1][2]-a[1][2] || b[1][3]-a[1][3]);
-    cursor = sorted[0]?.[0] ?? skip;
-    viewStart = 0; viewEnd = dur;
-    update();
+    cursor ??= sorted[0]?.[0] ?? skip;
+    update(false);
     if (entries.length > 0) {
       const evDiv = document.createElement('div'); evDiv.className = 'events';
       const moments = [];
