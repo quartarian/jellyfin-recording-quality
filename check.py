@@ -1,0 +1,86 @@
+"""Browser acceptance check against fully synthetic fixtures.
+
+Run from the repo root with:  python3 check.py
+
+Scan data comes only from tests/fixtures/*.jsonl (small synthetic decode and
+transport snapshots with fictional titles); no private library data is needed.
+dashboard.html is generated via assemble.py if missing. Optional CLI arguments
+override the fixture list with explicit JSONL paths.
+"""
+from pathlib import Path
+import subprocess
+import sys
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent
+
+
+def fixture_files():
+    if len(sys.argv) > 1:
+        return [Path(p) for p in sys.argv[1:]]
+    files = sorted((ROOT / "tests" / "fixtures").glob("*.jsonl"))
+    if not files:
+        sys.exit(f"No fixtures found in {ROOT / 'tests' / 'fixtures'}")
+    return files
+
+
+def summary_counts(page):
+    counts = {}
+    for article in page.locator('[data-rh=summary] article').all():
+        counts[article.locator('small').inner_text()] = int(article.locator('b').inner_text())
+    return counts
+
+
+with sync_playwright() as runner:
+    browser = runner.chromium.launch()
+    page = browser.new_page(viewport={"width": 360, "height": 800})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script("""window.ApiClient = {
+      getUrl: (path, query) => path,
+      getJSON: async path => path === 'LiveTv/Timers' ?
+        {Items:[{Name:"Test timer",Status:"InProgress"}]} :
+        [{device:1,tuners:[{resource:"tuner0",strength:78,quality:90,symbol:100,channel:"5.1"}]}],
+      ajax: async () => ''
+    }""")
+    dashboard = ROOT / "dashboard.html"
+    if not dashboard.exists():
+        subprocess.run([sys.executable, "assemble.py"], cwd=ROOT, check=True)
+    page.goto(dashboard.resolve().as_uri())
+    page.locator("#RecordingHealthPage").dispatch_event("pageshow")
+    page.set_default_timeout(3000)
+    page.get_by_text("Test timer", exact=False).first.wait_for()
+    assert '78' in page.locator('[data-rh=tuners]').inner_text()
+    page.locator('[data-rh=files]').set_input_files([str(f) for f in fixture_files()])
+    page.locator('[data-rh=list] button').first.wait_for()
+    print(page.locator('[data-rh=summary]').inner_text())
+    assert summary_counts(page) == {"Total": 2, "With issues": 1, "Partial": 0, "Suspected gaps": 1}
+    page.locator('[data-rh=search]').fill("Testorama")
+    page.locator('[data-rh=list] button').first.click()
+    assert page.locator('canvas').count() == 3
+    assert page.locator('.label b').first.inner_text() == '42 · max 42'
+    gap_card = page.locator('[data-rh=detail] article').filter(has_text='Suspected gaps')
+    assert gap_card.count() == 1 and '102s' in gap_card.inner_text()
+    page.get_by_role('button', name='1 min', exact=True).click()
+    page.locator('canvas').first.click()
+    plot = page.locator('.plot')
+    before = page.locator("output").inner_text()
+    plot.press("ArrowRight")
+    assert before != page.locator("output").inner_text()
+    assert page.locator('.label b').first.inner_text().startswith('0 ')
+    for width in (320, 1280):
+        page.set_viewport_size({"width": width, "height": 800})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    page.locator('[data-rh=search]').fill('')
+    page.locator('[data-rh=files]').set_input_files({
+        "name": "fixture.jsonl", "mimeType": "text/plain",
+        "buffer": b'not JSON\n{"path":"test/<img src=x>.ts","bytes":123,"duration_s":3600,"packets":6000,"cc_errors":3,"tei":2,"resyncs":0,"dropout_s":102}\n'
+    })
+    page.locator('[data-rh=list] button').filter(has_text='<img src=x>').click()
+    assert page.locator('canvas, img').count() == 0
+    assert '102' in page.locator('[data-rh=detail]').inner_text()
+    assert summary_counts(page) == {"Total": 1, "With issues": 1, "Partial": 1, "Suspected gaps": 1}
+    assert not errors, errors
+    print("Browser acceptance passed")
+    browser.close()
