@@ -16,7 +16,11 @@ function drawReport(detail, record, saved, onChange) {
     const txt = document.createElement('span'); txt.textContent = 'View in Jellyfin';
     link.appendChild(img); link.appendChild(txt); el.appendChild(link);
   }
-  const note = document.createElement('p'); note.textContent = 'Historical scan report. No HDHomeRun signal history. Timing is approximate.'; el.appendChild(note);
+  const note = document.createElement('p');
+  note.textContent = record.samples && record.samples.length
+    ? 'Signal readings captured by the HDHomeRun during recording.'
+    : 'Historical scan report. No HDHomeRun signal history. Timing is approximate.';
+  el.appendChild(note);
   const cards = document.createElement('div'); cards.className = 'cards'; el.appendChild(cards);
   function card(b, s) { const a = document.createElement('article'); const bb = document.createElement('b'); bb.textContent = b; const sm = document.createElement('small'); sm.textContent = s; a.appendChild(bb); a.appendChild(sm); cards.appendChild(a); }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
@@ -42,8 +46,23 @@ function drawReport(detail, record, saved, onChange) {
     card('Longest Run', num(d.longest_damaged_run_s) != null ? d.longest_damaged_run_s + 's' : '—');
     card('Patched', num(d.patched_pct) != null ? d.patched_pct + '%' : '—');
   } else {
-    card('Decode', d ? 'Analysis incomplete or failed' : 'Unavailable');
-    if (p) card('Duration', fmt(p.duration_s));
+    card(record.c ? 'Picture' : 'Decode', record.c ? 'Not analyzed yet' : (d ? 'Analysis incomplete or failed' : 'Unavailable'));
+    if (record.c) card('Duration', fmt(record.c.seconds));
+    else if (p) card('Duration', fmt(p.duration_s));
+  }
+  if (record.c) {
+    const c = record.c, parts = [];
+    const pct = v => typeof v === 'number' && isFinite(v) ? Math.round(v) + '%' : null;
+    if (c.tuner != null) parts.push(String(c.tuner));
+    if (c.channel != null) parts.push('ch ' + c.channel + (c.channel_name ? ' ' + c.channel_name : ''));
+    if (c.status === 'recording') parts.push('recording now');
+    const ms = pct(c.min_strength); if (ms) parts.push('min strength ' + ms);
+    const mq = pct(c.min_quality); if (mq) parts.push('min quality ' + mq);
+    const msym = pct(c.min_symbol); if (msym) parts.push('min symbol quality ' + msym);
+    if (c.symbol_dips > 0) parts.push(c.symbol_dips + (c.symbol_dips === 1 ? ' second' : ' seconds') + ' below 100% symbol quality');
+    // coverage is a 0..1 fraction; readings above are already percentages.
+    const cov = pct(c.coverage * 100); if (cov) parts.push('signal recorded for ' + cov + ' of the recording');
+    card('Reception', parts.join(' · '));
   }
   if (p) {
     card('Transport TEI', num(p.tei) != null ? String(p.tei) : '—');
@@ -52,23 +71,31 @@ function drawReport(detail, record, saved, onChange) {
     card('Suspected gaps', num(p.dropout_s) != null ? p.dropout_s + 's' : '—');
   } else card('Transport', 'Not checked');
   const dm = d && Array.isArray(d.damage_map) ? d.damage_map : null;
-  const dur = complete ? Math.ceil(d.duration_s) : 0;
-  if (dm && dur > 7) {
+  const samples = Array.isArray(record.samples) ? record.samples : null;
+  const dur = complete ? Math.ceil(d.duration_s) : (samples && samples.length && record.c ? record.c.seconds : 0);
+  if ((dm && complete) || (samples && samples.length)) {
     const skip = 2, tail = 5;
-    const entries = dm.map(([s, ...values]) => [Math.round(s), ...values])
-      .filter(e => e[0] >= skip && e[0] < dur - tail);
+    const hasDamage = !!(dm && complete);
+    const entries = hasDamage ? dm.map(([s, ...values]) => [Math.round(s), ...values])
+      .filter(e => e[0] >= skip && e[0] < dur - tail) : [];
     const maxSec = entries.length ? entries[entries.length - 1][0] : 0;
-    const truncated = dm.length >= 3000;
+    const truncated = hasDamage && dm.length >= 3000;
     const end = truncated ? Math.min(maxSec + 1, dur - tail) : dur - tail;
     const hint = document.createElement('p');
     hint.textContent = 'Tap to select a second. Pinch to zoom, then swipe left or right to scroll. Gray areas were not measured. ' +
       (truncated ? 'This scan saved only its first 3,000 affected seconds.' : '');
     el.appendChild(hint);
-    const lanes = [
-      { name: 'Concealed Blocks', idx: 1, color: 'rgba(0,220,220,0.7)' },
-      { name: 'Video Errors', idx: 2, color: 'rgba(255,120,100,0.7)' }
-    ];
-    if (d.audio_checked) lanes.push({ name: 'Audio Errors', idx: 3, color: 'rgba(180,120,255,0.7)' });
+    const lanes = [];
+    if (samples && samples.length) {
+      lanes.push({ name: 'Signal strength', idx: 1, kind: 'signal', color: 'rgba(0,220,220,0.7)' });
+      lanes.push({ name: 'Signal quality', idx: 2, kind: 'signal', color: 'rgba(255,120,100,0.7)' });
+      lanes.push({ name: 'Symbol quality', idx: 3, kind: 'signal', color: 'rgba(180,120,255,0.7)' });
+    }
+    if (hasDamage) {
+      lanes.push({ name: 'Concealed Blocks', idx: 1, color: 'rgba(0,220,220,0.7)' });
+      lanes.push({ name: 'Video Errors', idx: 2, color: 'rgba(255,120,100,0.7)' });
+      if (d.audio_checked) lanes.push({ name: 'Audio Errors', idx: 3, color: 'rgba(180,120,255,0.7)' });
+    }
     const W = 1000, H = 62;
     let cursor;
     const secMap = new Map();
@@ -77,6 +104,8 @@ function drawReport(detail, record, saved, onChange) {
       if (existing) lanes.forEach(lane => { existing[lane.idx] += e[lane.idx]; });
       else secMap.set(e[0], e);
     });
+    const sampleMap = new Map();
+    if (samples) samples.forEach(row => sampleMap.set(row[0], row));
     let viewStart = 0, viewEnd = dur;
     const plot = document.createElement('div'); plot.className = 'plot'; plot.tabIndex = 0;
     const canvases = [], labels = [];
@@ -97,9 +126,34 @@ function drawReport(detail, record, saved, onChange) {
       ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, W, H);
       const span = viewEnd - viewStart || 1;
       for (let q = 1; q < 4; q++) { const x = Math.round(q * W / 4); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-      ctx.fillStyle = '#465369';
-      if (skip > viewStart) ctx.fillRect(0,0,(skip-viewStart)*W/span,H);
-      if (end < viewEnd) ctx.fillRect((end-viewStart)*W/span,0,W,H);
+      if (ln.kind !== 'signal') {
+        ctx.fillStyle = '#465369';
+        if (skip > viewStart) ctx.fillRect(0,0,(skip-viewStart)*W/span,H);
+        if (end < viewEnd) ctx.fillRect((end-viewStart)*W/span,0,W,H);
+      }
+      if (ln.kind === 'signal') {
+        const crow = sampleMap.get(cursor);
+        let label = 'No data';
+        if (crow) {
+          const st = crow[5];
+          if (st === 0 && crow[ln.idx] != null) label = Math.round(crow[ln.idx]) + '%';
+          else if (st === 2) label = 'Tuner uncertain';
+          else if (st === 3) label = 'Tuner unreachable';
+        }
+        labels[ci].textContent = label;
+        ctx.lineWidth = 2; ctx.strokeStyle = ln.color;
+        samples.forEach(row => {
+          const s = row[0];
+          if (s < viewStart || s >= viewEnd) return;
+          const x1 = (s - .5 - viewStart) / span * W, x2 = (s + .5 - viewStart) / span * W;
+          if (row[5] === 0 && row[ln.idx] != null) {
+            const y = H - 2 - row[ln.idx] / 100 * (H - 4);
+            ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+          } else if (row[5] !== 0) {
+            ctx.fillStyle = '#465369'; ctx.fillRect(x1, 0, x2 - x1, H);
+          }
+        });
+      } else {
       let laneMax = 0;
       secMap.forEach((e, s) => { if (s >= viewStart && s < viewEnd && e[ln.idx] > laneMax) laneMax = e[ln.idx]; });
       const value = secMap.get(cursor)?.[ln.idx] ?? 0;
@@ -111,6 +165,7 @@ function drawReport(detail, record, saved, onChange) {
         const bh = Math.max(4, Math.round(v / laneMax * (H - 4)));
         ctx.fillStyle = ln.color; ctx.fillRect(x, H - bh, Math.max(4, Math.round(W / span)), bh);
       });
+      }
       const cx = Math.round((cursor - viewStart) / span * W);
       ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
     }
@@ -243,7 +298,15 @@ function drawReport(detail, record, saved, onChange) {
     }
     const sorted = [...secMap.entries()].sort((a,b) =>
       b[1][1]-a[1][1] || b[1][2]-a[1][2] || b[1][3]-a[1][3]);
-    cursor ??= sorted[0]?.[0] ?? skip;
+    let initialCursor = 0;
+    if (entries.length) initialCursor = sorted[0]?.[0] ?? skip;
+    else {
+      let worstSym = Infinity;
+      if (samples) for (const r of samples) {
+        if (r[5] === 0 && r[3] != null && r[3] < worstSym) { worstSym = r[3]; initialCursor = r[0]; }
+      }
+    }
+    cursor ??= initialCursor;
     update(false);
     if (entries.length > 0) {
       const evDiv = document.createElement('div'); evDiv.className = 'events';

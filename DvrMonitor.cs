@@ -1,0 +1,298 @@
+using System.Globalization;
+using MediaBrowser.Common.Configuration;
+using MediaBrowser.Controller.Configuration;
+using MediaBrowser.Controller.Library;
+using MediaBrowser.Controller.LiveTv;
+using MediaBrowser.Model.LiveTv;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace Jellyfin.Plugin.RecordingHealth;
+
+/// <summary>
+/// Follows Jellyfin's DVR and stores one HDHomeRun reading per second for each active recording.
+/// Read-only towards tuners and recordings: it only polls status.json and never opens streams.
+/// </summary>
+internal sealed class DvrMonitor(
+    ILiveTvManager liveTv,
+    IRecordingsManager recordings,
+    ILibraryManager library,
+    IServerConfigurationManager config,
+    IApplicationPaths paths,
+    ILogger<DvrMonitor> logger) : BackgroundService
+{
+    private static readonly HttpClient Http = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+    {
+        Timeout = TimeSpan.FromMilliseconds(900),
+        MaxResponseContentBufferSize = 128 * 1024
+    };
+
+    private readonly Dictionary<string, Active> _active = new(StringComparer.Ordinal);
+    private DateTime _lastTimers = DateTime.MinValue, _lastLink = DateTime.MinValue, _lastWarning = DateTime.MinValue;
+
+    private sealed class Active
+    {
+        public long Id { get; init; }
+        public required string TimerId { get; init; }
+        public required string Path { get; init; }
+        public string? Channel { get; init; }
+        public DateTime Started { get; init; }
+        public bool Recovered { get; set; }
+    }
+
+    internal static string Iso(DateTime utc) =>
+        utc.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'+00:00'", CultureInfo.InvariantCulture);
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            Recover();
+        }
+        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
+        {
+            logger.LogError(ex, "Recording Health could not open its database; signal capture disabled");
+            return;
+        }
+
+        using var tick = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        while (await tick.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+        {
+            try
+            {
+                var now = DateTime.UtcNow;
+                if (now - _lastTimers >= TimeSpan.FromSeconds(_active.Count > 0 ? 2 : 5))
+                {
+                    _lastTimers = now;
+                    await RefreshTimers(now, stoppingToken).ConfigureAwait(false);
+                }
+
+                if (_active.Count > 0) await Sample(now, stoppingToken).ConfigureAwait(false);
+
+                if (now - _lastLink >= TimeSpan.FromSeconds(30))
+                {
+                    _lastLink = now;
+                    LinkFinished(now);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
+            {
+                // Never let monitoring problems affect the DVR; log at most once a minute.
+                if (DateTime.UtcNow - _lastWarning > TimeSpan.FromMinutes(1))
+                {
+                    _lastWarning = DateTime.UtcNow;
+                    logger.LogWarning(ex, "Recording Health signal capture error");
+                }
+            }
+        }
+    }
+
+    private SqliteConnection Db() => ReportStore.Open(paths, writable: true)!;
+
+    // Reload captures left open by a restart; the next timer check closes stale ones.
+    private void Recover()
+    {
+        using var db = Db();
+        using var cmd = db.CreateCommand();
+        cmd.CommandText = "SELECT capture_id, timer_id, path, channel, started_at FROM captures WHERE status='recording'";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            _active[r.GetString(1) + "|" + r.GetString(2)] = new Active
+            {
+                Id = r.GetInt64(0), TimerId = r.GetString(1), Path = r.GetString(2),
+                Channel = r.IsDBNull(3) ? null : r.GetString(3),
+                Started = DateTime.Parse(r.GetString(4), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal),
+                Recovered = true
+            };
+        }
+    }
+
+    private async Task RefreshTimers(DateTime now, CancellationToken ct)
+    {
+        var timers = (await liveTv.GetTimers(new TimerQuery(), ct).ConfigureAwait(false)).Items;
+        var current = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var timer in timers.Where(t => t.Status == RecordingStatus.InProgress))
+        {
+            if (recordings.GetActiveRecordingPath(timer.Id) is not string path) continue;
+            var key = timer.Id + "|" + path;
+            current.Add(key);
+            if (_active.TryGetValue(key, out var known))
+            {
+                known.Recovered = false;
+                continue;
+            }
+
+            _active[key] = Start(timer, path, now);
+        }
+
+        foreach (var (key, capture) in _active.Where(a => !current.Contains(a.Key)).ToList())
+        {
+            var timer = timers.FirstOrDefault(t => t.Id == capture.TimerId);
+            Finish(capture, timer?.Status == RecordingStatus.Completed && !capture.Recovered, now);
+            _active.Remove(key);
+        }
+    }
+
+    private Active Start(TimerInfoDto timer, string path, DateTime now)
+    {
+        string? number = null, name = timer.ChannelName;
+        if (Guid.TryParse(timer.ChannelId.ToString(), out var channelId)
+            && library.GetItemById(channelId) is LiveTvChannel channel)
+        {
+            number = channel.Number;
+            name ??= channel.Name;
+        }
+
+        // The DVR creates the file at capture start. Use its birth time when plausible, so
+        // timings stay exact even if Jellyfin or the plugin restarted mid-recording.
+        var scheduled = timer.StartDate.ToUniversalTime().AddSeconds(-timer.PrePaddingSeconds);
+        var started = now;
+        try
+        {
+            var created = File.GetCreationTimeUtc(path);
+            if (File.Exists(path) && created <= now && created >= scheduled.AddMinutes(-10)) started = created;
+        }
+        catch (IOException)
+        {
+        }
+
+        using var db = Db();
+        using var cmd = db.CreateCommand();
+        cmd.CommandText = """
+            INSERT INTO captures(timer_id, path, title, channel, channel_name, scheduled_start, scheduled_end, started_at, status)
+            VALUES($timer, $path, $title, $channel, $name, $start, $end, $started, 'recording')
+            ON CONFLICT(timer_id, path) DO UPDATE SET status='recording', ended_at=NULL
+            RETURNING capture_id, started_at
+            """;
+        cmd.Parameters.AddWithValue("$timer", timer.Id);
+        cmd.Parameters.AddWithValue("$path", path);
+        cmd.Parameters.AddWithValue("$title", (object?)timer.Name ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$channel", (object?)number ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$name", (object?)name ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$start", Iso(scheduled));
+        cmd.Parameters.AddWithValue("$end", Iso(timer.EndDate.ToUniversalTime().AddSeconds(timer.PostPaddingSeconds)));
+        cmd.Parameters.AddWithValue("$started", Iso(started));
+        using var r = cmd.ExecuteReader();
+        r.Read();
+        logger.LogInformation("Recording Health capturing signal for {Title} on channel {Channel}", timer.Name, number);
+        return new Active
+        {
+            Id = r.GetInt64(0), TimerId = timer.Id, Path = path, Channel = number,
+            Started = DateTime.Parse(r.GetString(1), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal)
+        };
+    }
+
+    private void Finish(Active capture, bool completed, DateTime now)
+    {
+        using var db = Db();
+        using var cmd = db.CreateCommand();
+        // A capture recovered after downtime ends at its last reading, not at discovery time.
+        cmd.CommandText = capture.Recovered
+            ? "UPDATE captures SET status='interrupted', ended_at=coalesce(strftime('%Y-%m-%dT%H:%M:%S+00:00', started_at, '+' || ((SELECT max(t) FROM samples WHERE capture_id=$id) + 1) || ' seconds'), $now) WHERE capture_id=$id"
+            : "UPDATE captures SET status=$status, ended_at=$now WHERE capture_id=$id";
+        cmd.Parameters.AddWithValue("$id", capture.Id);
+        cmd.Parameters.AddWithValue("$now", Iso(now));
+        cmd.Parameters.AddWithValue("$status", completed ? "completed" : "interrupted");
+        cmd.ExecuteNonQuery();
+    }
+
+    private async Task Sample(DateTime now, CancellationToken ct)
+    {
+        var hosts = (config.GetConfiguration("livetv") as LiveTvOptions)?.TunerHosts?
+            .Where(h => string.Equals(h.Type, "hdhomerun", StringComparison.OrdinalIgnoreCase))
+            .Select(h => h.Url).ToList() ?? [];
+        var polls = await Task.WhenAll(hosts.Select(h => Poll(h, ct))).ConfigureAwait(false);
+        var readings = polls.Where(p => p is not null).SelectMany(p => p!).ToList();
+        var unreachable = polls.Any(p => p is null);
+        var perChannel = _active.Values.GroupBy(a => a.Channel ?? string.Empty).ToDictionary(g => g.Key, g => g.Count());
+
+        using var db = Db();
+        using var tx = db.BeginTransaction();
+        foreach (var capture in _active.Values)
+        {
+            var t = (long)Math.Floor((now - capture.Started).TotalSeconds);
+            if (t < 0) continue;
+            var result = SampleMatcher.Match(capture.Channel, readings,
+                perChannel.GetValueOrDefault(capture.Channel ?? string.Empty), unreachable);
+            var reading = result.Reading;
+            using var cmd = db.CreateCommand();
+            cmd.Transaction = tx;
+            cmd.CommandText = """
+                INSERT OR REPLACE INTO samples VALUES($id, $t, $strength, $quality, $symbol, $rate, $state, $tuner);
+                UPDATE captures SET tuner=coalesce(tuner, $tuner) WHERE capture_id=$id AND $state=0;
+                """;
+            cmd.Parameters.AddWithValue("$id", capture.Id);
+            cmd.Parameters.AddWithValue("$t", t);
+            cmd.Parameters.AddWithValue("$strength", (object?)reading?.Strength ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$quality", (object?)reading?.Quality ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$symbol", (object?)reading?.Symbol ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$rate", (object?)reading?.Rate ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("$state", (int)result.State);
+            cmd.Parameters.AddWithValue("$tuner", (object?)reading?.Resource ?? DBNull.Value);
+            cmd.ExecuteNonQuery();
+        }
+
+        tx.Commit();
+    }
+
+    private static async Task<List<TunerReading>?> Poll(string? url, CancellationToken ct)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+            || !string.IsNullOrEmpty(uri.UserInfo))
+        {
+            return null;
+        }
+
+        try
+        {
+            var status = new UriBuilder(uri) { Path = "/status.json", Query = string.Empty, Fragment = string.Empty }.Uri;
+            return SampleMatcher.Parse(await Http.GetByteArrayAsync(status, ct).ConfigureAwait(false));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or FormatException
+            or System.Text.Json.JsonException or InvalidOperationException)
+        {
+            ct.ThrowIfCancellationRequested();
+            return null;
+        }
+    }
+
+    // Attach finished captures to their library item and give the report an exact recording date.
+    private void LinkFinished(DateTime now)
+    {
+        using var db = Db();
+        var pending = new List<(long Id, string Path, string Started)>();
+        using (var cmd = db.CreateCommand())
+        {
+            cmd.CommandText = "SELECT capture_id, path, started_at FROM captures WHERE item_id IS NULL AND status <> 'recording' AND ended_at >= $since";
+            cmd.Parameters.AddWithValue("$since", Iso(now.AddDays(-2)));
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) pending.Add((r.GetInt64(0), r.GetString(1), r.GetString(2)));
+        }
+
+        foreach (var (id, path, started) in pending)
+        {
+            if (library.FindByPath(path, false) is not { } item || !File.Exists(path)) continue;
+            var itemId = item.Id.ToString("N");
+            using var tx = db.BeginTransaction();
+            using var cmd = db.CreateCommand();
+            cmd.Transaction = tx;
+            cmd.CommandText = """
+                UPDATE captures SET item_id=$item, size=$size WHERE capture_id=$id;
+                DELETE FROM recordings WHERE path=$path AND item_id <> $item;
+                INSERT INTO recordings VALUES($item, $path, $size, $started, 'dvr')
+                ON CONFLICT(item_id) DO UPDATE SET path=excluded.path, size=excluded.size,
+                  recorded_at=excluded.recorded_at, date_source='dvr';
+                """;
+            cmd.Parameters.AddWithValue("$item", itemId);
+            cmd.Parameters.AddWithValue("$size", new FileInfo(path).Length);
+            cmd.Parameters.AddWithValue("$id", id);
+            cmd.Parameters.AddWithValue("$path", path);
+            cmd.Parameters.AddWithValue("$started", started);
+            cmd.ExecuteNonQuery();
+            tx.Commit();
+        }
+    }
+}

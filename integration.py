@@ -79,6 +79,9 @@ try:
     assert 'RecordingHealthPage' in api('web/ConfigurationPage?name=RecordingHealth')
     assert api('RecordingHealth/Reports',code=True)=='204'
     execute('mkdir','-p','/config/data/recording-health')
+    # The collector creates an empty v2 database on startup.
+    assert json.loads(api('RecordingHealth/Captures'))==[]
+    execute('sh','-c','rm -f /config/data/recording-health/reports.db*')
     subprocess.run(['docker','exec','-i',container,'sh','-c','cat > /config/data/recording-health/reports.db'],
                    input=migration_fixture(),check=True)
     report=json.loads(api('RecordingHealth/Reports'))
@@ -87,9 +90,30 @@ try:
     assert report['recorded_at']=='2026-01-01T23:30:00+00:00' and report['date_source']=='timer'
     assert json.loads(api('RecordingHealth/Reports?packets=true'))['packets']==20
     assert json.loads(api('RecordingHealth/Tuners'))==[]
+    # Reading upgrades the migrated v1 database in place; then exercise the capture endpoints.
+    assert json.loads(api('RecordingHealth/Captures'))==[]
+    with TemporaryDirectory() as temp:
+        copy = Path(temp) / 'reports.db'
+        copy.write_bytes(subprocess.check_output(['docker','exec',container,'sh','-c',
+            'cd /config/data/recording-health && cat reports.db']))
+        with sqlite3.connect(copy) as db:
+            assert db.execute('PRAGMA user_version').fetchone()==(2,)
+            db.execute("PRAGMA journal_mode=DELETE")
+            db.execute("INSERT INTO captures(capture_id,timer_id,path,title,channel,started_at,ended_at,status,tuner) "
+                       "VALUES(4,'t','/media/sample.ts','Sample','3.1','2026-01-01T23:30:00+00:00','2026-01-01T23:30:10+00:00','completed','tuner0')")
+            db.executemany('INSERT INTO samples VALUES(4,?,?,?,?,?,?,?)',
+                           [(0,100,91,100,3.5e6,0,'tuner0'),(1,100,60,62,3.5e6,0,'tuner0'),(2,None,None,None,None,2,None)])
+        db.close()
+        execute('sh','-c','rm -f /config/data/recording-health/reports.db*')
+        subprocess.run(['docker','exec','-i',container,'sh','-c','cat > /config/data/recording-health/reports.db'],
+                       input=copy.read_bytes(),check=True)
+    capture, = json.loads(api('RecordingHealth/Captures'))
+    assert capture['seconds']==10 and capture['samples']==3 and capture['coverage']==0.2
+    assert capture['min_symbol']==62 and capture['symbol_dips']==1 and capture['status']=='completed'
+    assert json.loads(api('RecordingHealth/Captures/4/Samples'))[1]==[1,100,60,62,3.5e6,0]
     api('Users/New',dict(Name='viewer',Password=password))
     token=json.loads(api('Users/AuthenticateByName',dict(Username='viewer',Pw=password)))['AccessToken']
-    for path in ['Reports','Tuners']:
+    for path in ['Reports','Tuners','Captures','Captures/4/Samples']:
         assert api('RecordingHealth/'+path,code=True)=='403'
     print('Jellyfin admin page, archive, tuner endpoint and authorization passed')
 except Exception:

@@ -41,9 +41,19 @@ with sync_playwright() as runner:
       getUrl: (path, query) => query?.packets ? 'packets' : path,
       serverId: () => 'testserver',
       getImageUrl: id => 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>',
-      getJSON: async path => path === 'LiveTv/Timers' ?
-        {Items:[{Name:"Test timer",Status:"InProgress"}]} :
-        [{device:1,tuners:[{resource:"tuner0",strength:78,quality:90,symbol:100,channel:"5.1"}]}],
+      getJSON: async path => ({
+        'LiveTv/Timers': {Items:[{Name:"Test timer",Status:"InProgress"}]},
+        'RecordingHealth/Tuners': [{device:1,tuners:[{resource:"tuner0",strength:78,quality:90,symbol:100,channel:"5.1"}]}],
+        'RecordingHealth/Captures': [
+          {capture_id:1,item_id:'a'.repeat(32),path:'new.ts',size:2,title:'New',channel:'3.1',started_at:'2026-02-13T12:00:00Z',
+           ended_at:'2026-02-13T12:00:30Z',status:'completed',tuner:'tuner0',seconds:30,samples:1,coverage:1,
+           min_strength:90,min_quality:90,min_symbol:100,symbol_dips:0},
+          {capture_id:2,item_id:null,path:'live.ts',size:null,title:'Live show',channel:'3.1',started_at:'2024-02-13T12:00:00Z',
+           ended_at:null,status:'recording',tuner:'tuner0',seconds:20,samples:3,coverage:0.1,
+           min_strength:80,min_quality:60,min_symbol:62,symbol_dips:1}],
+        'RecordingHealth/Captures/1/Samples': [[0,90,90,100,3e6,0]],
+        'RecordingHealth/Captures/2/Samples': [[0,95,90,100,3e6,0],[5,80,60,62,3e6,0],[6,null,null,null,null,2]]
+      })[path],
       ajax: async req => req.url === 'packets' ? '' : [
         {path:'old.ts',size:1,duration_s:30,minutes:1,video_damaged_seconds:2,audio_checked:true,
          recorded_at:'2025-02-13T12:00:00Z',date_source:'created'},
@@ -69,19 +79,32 @@ with sync_playwright() as runner:
         page.locator('[data-rh=returnList]').click()
         listing.wait_for(state='visible')
     assert mode.input_value() == 'issues'
-    assert rows.count() == 1 and 'old.ts' in rows.first.inner_text()
-    assert summary_counts(page)['Total'] == 2
+    assert rows.count() == 2 and 'old.ts' in rows.first.inner_text()
+    assert 'Live show' in rows.last.inner_text() and 'Recording' in rows.last.inner_text()
+    assert summary_counts(page)['Total'] == 3
     mode.select_option('all')
     newest = page.locator('[data-rh=list] button').first
     newest.locator('.healthy').wait_for()
     assert 'new.ts' in newest.inner_text() and '2026' in newest.inner_text()
-    last_text = page.locator('[data-rh=list] button').last.inner_text()
+    last_text = page.locator('[data-rh=list] button').nth(1).inner_text()
     assert 'Recorded' in last_text and '2025' in last_text
     newest.click()
     assert listing.is_hidden() and previous.is_disabled()
     assert page.locator('a.media-link:has(img)').get_attribute('href') == '#/details?id=' + 'a'*32 + '&serverId=testserver'
+    page.locator('[data-rh=detail] article').filter(has_text='Reception').wait_for()
     following.click()
-    assert following.is_disabled() and page.locator('[data-rh=detail] h2').inner_text() == 'old.ts'
+    assert page.locator('[data-rh=detail] h2').inner_text() == 'old.ts'
+    following.click()
+    assert following.is_disabled() and page.locator('[data-rh=detail] h2').inner_text() == 'Live show'
+    page.locator('[data-rh=detail] canvas').first.wait_for()
+    assert page.locator('[data-rh=detail] canvas').count() == 3
+    reception = page.locator('[data-rh=detail] article').filter(has_text='Reception').inner_text()
+    assert 'tuner0' in reception and '62%' in reception
+    # Initial cursor lands on the symbol-quality dip.
+    assert page.locator('.label b').nth(2).inner_text() == '62%'
+    page.locator('.plot').press('ArrowRight')
+    assert page.locator('.label b').nth(2).inner_text() == 'Tuner uncertain'
+    previous.click()
     previous.click()
     assert page.locator('[data-rh=detail] h2').inner_text() == 'new.ts'
     back_to_list()

@@ -71,6 +71,64 @@ public sealed class RecordingHealthController : ControllerBase
         return text.Length == 0 ? NoContent() : Content(text, "text/plain; charset=utf-8");
     }
 
+    [HttpGet("Captures")]
+    public IActionResult GetCaptures()
+    {
+        Response.Headers.CacheControl = "no-store";
+        using var db = ReportStore.Open(_paths, writable: false);
+        if (db is null) return Content("[]", "application/json");
+        using var cmd = db.CreateCommand();
+        cmd.CommandText = """
+            SELECT c.capture_id, c.item_id, c.path, c.size, c.title, c.channel, c.channel_name,
+                   c.started_at, c.ended_at, c.status, c.tuner, count(s.t), coalesce(sum(s.state = 0), 0),
+                   min(s.strength), min(s.quality), min(s.symbol), coalesce(sum(s.state = 0 AND s.symbol < 100), 0)
+            FROM captures c LEFT JOIN samples s USING(capture_id)
+            GROUP BY c.capture_id ORDER BY c.started_at DESC, c.capture_id DESC
+            """;
+        using var r = cmd.ExecuteReader();
+        var list = new List<Dictionary<string, object?>>();
+        object? Value(int i) => r.IsDBNull(i) ? null : r.GetValue(i);
+        while (r.Read())
+        {
+            var started = DateTime.Parse(r.GetString(7), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
+            var ended = r.IsDBNull(8) ? DateTime.UtcNow
+                : DateTime.Parse(r.GetString(8), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
+            var seconds = Math.Max(0L, (long)(ended - started).TotalSeconds);
+            list.Add(new()
+            {
+                ["capture_id"] = r.GetInt64(0), ["item_id"] = Value(1), ["path"] = r.GetString(2),
+                ["size"] = Value(3), ["title"] = Value(4), ["channel"] = Value(5), ["channel_name"] = Value(6),
+                ["started_at"] = r.GetString(7), ["ended_at"] = Value(8), ["status"] = r.GetString(9),
+                ["tuner"] = Value(10), ["seconds"] = seconds, ["samples"] = r.GetInt64(11),
+                ["coverage"] = seconds > 0 ? Math.Min(1.0, r.GetInt64(12) / (double)seconds) : 0.0,
+                ["min_strength"] = Value(13), ["min_quality"] = Value(14), ["min_symbol"] = Value(15),
+                ["symbol_dips"] = r.GetInt64(16)
+            });
+        }
+
+        return Content(JsonSerializer.Serialize(list), "application/json");
+    }
+
+    [HttpGet("Captures/{id:long}/Samples")]
+    public IActionResult GetSamples([FromRoute] long id)
+    {
+        Response.Headers.CacheControl = "no-store";
+        using var db = ReportStore.Open(_paths, writable: false);
+        if (db is null) return NotFound();
+        using var cmd = db.CreateCommand();
+        cmd.CommandText = "SELECT t, strength, quality, symbol, rate, state FROM samples WHERE capture_id=$id ORDER BY t";
+        cmd.Parameters.AddWithValue("$id", id);
+        using var r = cmd.ExecuteReader();
+        var rows = new List<object?[]>();
+        while (r.Read())
+        {
+            rows.Add([r.GetInt64(0), r.IsDBNull(1) ? null : r.GetDouble(1), r.IsDBNull(2) ? null : r.GetDouble(2),
+                r.IsDBNull(3) ? null : r.GetDouble(3), r.IsDBNull(4) ? null : r.GetDouble(4), r.GetInt64(5)]);
+        }
+
+        return Content(JsonSerializer.Serialize(rows), "application/json");
+    }
+
     [HttpGet("Tuners")]
     public async Task<IActionResult> GetTuners(CancellationToken cancellationToken)
     {

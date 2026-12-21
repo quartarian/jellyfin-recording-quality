@@ -14,18 +14,22 @@ internal static class ReportStore
     public static SqliteConnection? Open(IApplicationPaths paths, bool writable)
     {
         var file = Path.Combine(paths.DataPath, "recording-health", "reports.db");
-        if (!File.Exists(file)) return null;
+        if (!writable && !File.Exists(file)) return null;
+        if (writable) Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         var db = new SqliteConnection(new SqliteConnectionStringBuilder
         {
             DataSource = file,
-            Mode = writable ? SqliteOpenMode.ReadWrite : SqliteOpenMode.ReadOnly,
+            Mode = writable ? SqliteOpenMode.ReadWriteCreate : SqliteOpenMode.ReadWrite,
             ForeignKeys = true,
             Pooling = false,
-            DefaultTimeout = 2
+            DefaultTimeout = 5
         }.ToString());
         try
         {
             db.Open();
+            // Upgrades databases written by migrate.py or older plugin versions in place.
+            Schema.Ensure(db);
+            if (!writable) Schema.Exec(db, "PRAGMA query_only=1");
             return db;
         }
         catch
@@ -60,8 +64,11 @@ internal static class ReportStore
 
 public sealed class Registration : IPluginServiceRegistrator
 {
-    public void RegisterServices(IServiceCollection services, IServerApplicationHost host) =>
+    public void RegisterServices(IServiceCollection services, IServerApplicationHost host)
+    {
         services.AddHostedService<RemovalListener>();
+        services.AddHostedService<DvrMonitor>();
+    }
 }
 
 internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths paths,
@@ -90,7 +97,8 @@ internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths
             using var db = ReportStore.Open(paths, writable: true);
             if (db is null) return;
             using var cmd = db.CreateCommand();
-            cmd.CommandText = "DELETE FROM recordings WHERE item_id=$id AND path=$path";
+            cmd.CommandText = "DELETE FROM recordings WHERE item_id=$id AND path=$path;" +
+                "DELETE FROM captures WHERE path=$path AND status <> 'recording';";
             cmd.Parameters.AddWithValue("$id", item.Id.ToString("N"));
             cmd.Parameters.AddWithValue("$path", file);
             cmd.ExecuteNonQuery();

@@ -1,7 +1,7 @@
 function initHealth(root, api) {
   var liveTimer = null, liveGen = 0, allRecords = [], filtered = [], page = 0, perPage = 8;
   var $ = function(sel) { return root.querySelector('[data-rh="' + sel + '"]'); };
-  let archiveGen = 0;
+  let archiveGen = 0, reportGen = 0;
   let source = 'server', route, selected = null, graph = null;
   var setText = function(sel, txt) { var el = $(sel); if (el) el.textContent = txt; };
   var basename = function(p) { return p ? p.replace(/\\/g, '/').replace(/\/+$/, '').split('/').pop() || p : ''; };
@@ -37,7 +37,7 @@ function initHealth(root, api) {
   }
 
   const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle:'medium', timeStyle:'short'});
-  function mergeRecords(decodeRows, transportRows) {
+  function mergeRecords(decodeRows, transportRows, captures) {
     var map = {};
     var i, r, key;
     for (i = 0; i < decodeRows.length; i++) {
@@ -52,22 +52,33 @@ function initHealth(root, api) {
       if (!map[key]) map[key] = { title: basename(r.path), path: r.path, d: null, p: null, grade: '', issues: false, partial: false };
       map[key].p = r;
     }
+    // DVR captures are unique per path; attach them to the matching scan record.
+    (captures || []).forEach(function(c) {
+      if (!c || typeof c.path !== 'string') return;
+      var existing = Object.keys(map).find(function(k) { return map[k].path === c.path; });
+      var target = existing ? map[existing] : (map[c.path + '|capture'] =
+        { title: c.title || basename(c.path), path: c.path, d: null, p: null, grade: '', issues: false, partial: false });
+      target.c = c;
+    });
     var records = [];
     var keys = Object.keys(map);
     for (i = 0; i < keys.length; i++) {
       var rec = map[keys[i]];
-      rec.grade = gradeRecord(rec.d);
-      rec.issues = hasIssues(rec.d, rec.p);
+      rec.grade = !rec.d && rec.c ? 'Not analyzed' : gradeRecord(rec.d);
+      rec.issues = hasIssues(rec.d, rec.p) || !!(rec.c && (rec.c.symbol_dips > 0 ||
+        (rec.c.min_symbol != null && rec.c.min_symbol < 100)));
       rec.partial = isPartial(rec.d);
-      const info = rec.d || rec.p;
-      const date = Date.parse(info.recorded_at);
+      const info = rec.d || rec.p || {};
+      // A DVR capture's start time is exact; prefer it over imported dates.
+      const date = Date.parse(rec.c ? rec.c.started_at : info.recorded_at);
       if (Number.isFinite(date)) {
         rec.recorded = new Date(date);
         rec.dateLabel = 'Recorded · ' + dateFormat.format(rec.recorded);
       }
-      if (source === 'server' && /^[a-f0-9]{32}$/i.test(info.item_id) && api?.serverId && api.getImageUrl) {
-        rec.mediaUrl = '#/details?id=' + info.item_id + '&serverId=' + encodeURIComponent(api.serverId());
-        rec.imageUrl = api.getImageUrl(info.item_id, {type:'Primary', maxWidth:480, quality:85});
+      const itemId = info.item_id || (rec.c && rec.c.item_id);
+      if (source === 'server' && /^[a-f0-9]{32}$/i.test(itemId) && api?.serverId && api.getImageUrl) {
+        rec.mediaUrl = '#/details?id=' + itemId + '&serverId=' + encodeURIComponent(api.serverId());
+        rec.imageUrl = api.getImageUrl(itemId, {type:'Primary', maxWidth:480, quality:85});
       }
       records.push(rec);
     }
@@ -162,6 +173,15 @@ function initHealth(root, api) {
         si.textContent = 'Audio';
         btn.appendChild(si);
       }
+      if (rec.c && rec.c.status === 'recording') {
+        var live = document.createElement('small');
+        live.textContent = 'Recording';
+        btn.appendChild(live);
+      } else if (rec.c && rec.c.symbol_dips > 0) {
+        var sig = document.createElement('small');
+        sig.textContent = 'Signal';
+        btn.appendChild(sig);
+      }
       if (hasIssues(null, rec.p)) {
         var ti = document.createElement('small');
         ti.textContent = rec.p.dropout_s ? 'Gap' : 'Transport';
@@ -194,12 +214,27 @@ function initHealth(root, api) {
     $('nextReport').disabled = index >= filtered.length - 1;
     setText('position', (index + 1) + ' of ' + filtered.length);
     const detail = $('detail');
-    drawReport(detail, rec, savedGraph, view => {
-      graph = view;
-      saveView();
-    });
-    detail.focus({preventScroll:true});
+    const generation = ++reportGen;
+    const draw = () => {
+      if (generation !== reportGen) return;
+      drawReport(detail, rec, savedGraph, view => {
+        graph = view;
+        saveView();
+      });
+      detail.focus({preventScroll:true});
+    };
     $('reportView').scrollIntoView({block:'start'});
+    // Signal samples are loaded per report; refetch while the recording is still running.
+    if (rec.c && api && (!rec.samples || rec.c.status === 'recording')) {
+      detail.textContent = 'Loading signal readings…';
+      api.getJSON(api.getUrl('RecordingHealth/Captures/' + rec.c.capture_id + '/Samples'))
+        .then(rows => { rec.samples = Array.isArray(rows) ? rows : []; }, () => { rec.samples = []; })
+        .then(draw);
+    } else draw();
+  }
+
+  function sizeOf(r) {
+    return r.d?.size ?? r.p?.bytes ?? null;
   }
 
   function onRowClick(e) {
@@ -207,14 +242,13 @@ function initHealth(root, api) {
   }
 
   function indexOfReport(target) {
-    return target ? filtered.findIndex(r => r.path === target.path &&
-      (r.d?.size ?? r.p?.bytes) === target.size) : -1;
+    return target ? filtered.findIndex(r => r.path === target.path && sizeOf(r) === target.size) : -1;
   }
 
   function openReport(index, push) {
     const rec = filtered[index];
     if (!rec) return;
-    selected = {path:rec.path, size:rec.d?.size ?? rec.p.bytes};
+    selected = {path:rec.path, size:sizeOf(rec)};
     page = Math.floor(index / perPage);
     graph = null;
     // Adjacent reports share one history entry so Back always returns to the list.
@@ -307,8 +341,11 @@ function initHealth(root, api) {
     setText('status', 'Loading reports…');
     var p1 = api.ajax({ type: 'GET', url: api.getUrl('RecordingHealth/Reports', { packets: false }), dataType: 'text' });
     var p2 = api.ajax({ type: 'GET', url: api.getUrl('RecordingHealth/Reports', { packets: true }), dataType: 'text' });
-    Promise.all([p1, p2]).then(function(results) {
+    // Older servers lack the capture endpoint; treat that as no captures.
+    var p3 = api.getJSON(api.getUrl('RecordingHealth/Captures')).catch(function() { return []; });
+    Promise.all([p1, p2, p3]).then(function(results) {
       if (generation !== archiveGen) return;
+      var captures = Array.isArray(results[2]) ? results[2] : [];
       if (source !== 'server') {
         source = 'server';
         changeFilter();
@@ -318,13 +355,13 @@ function initHealth(root, api) {
       var allDecode = d1.decodeRows.concat(d2.decodeRows);
       var allTransport = d1.transportRows.concat(d2.transportRows);
       var totalMalformed = d1.malformed + d2.malformed;
-      if (!allDecode.length && !allTransport.length) {
-        setText('status', 'No server reports. Import scan files with migrate.py or open a local snapshot.');
+      if (!allDecode.length && !allTransport.length && !captures.length) {
+        setText('status', 'No reports yet. Signal readings are saved automatically during DVR recordings.');
         allRecords = [];
         restoreView(history.state?.recordingHealth);
         return;
       }
-      allRecords = mergeRecords(allDecode, allTransport);
+      allRecords = mergeRecords(allDecode, allTransport, captures);
       var statusParts = ['Reports loaded'];
       if (totalMalformed > 0) statusParts.push(totalMalformed + ' malformed entries skipped');
       setText('status', statusParts.join(', ') + '.');
