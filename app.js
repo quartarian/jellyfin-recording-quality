@@ -40,6 +40,27 @@ function initHealth(root, api) {
     return gradeRecord(d) === 'Unknown' || !d.audio_checked;
   }
 
+  // Start playback at a recording second via Jellyfin's session remote-control API.
+  // A null target means this browser's own session.
+  function controllableSessions() {
+    return api.getJSON(api.getUrl('Sessions', {controllableByUserId: api.getCurrentUserId(), activeWithinSeconds: 960}))
+      .then(list => (Array.isArray(list) ? list : []).filter(s => s.SupportsRemoteControl !== false));
+  }
+  function mediaPlayer(itemId) {
+    return {
+      targets: () => controllableSessions().then(list => list
+        .filter(s => s.DeviceId !== api.deviceId())
+        .map(s => ({id: s.Id, name: (s.DeviceName || s.Client || 'Device') + (s.Client ? ' · ' + s.Client : '')}))),
+      play: (target, seconds) => (target ? Promise.resolve(target) : controllableSessions().then(list => {
+        const own = list.find(s => s.DeviceId === api.deviceId());
+        if (!own) throw new Error('This browser has no controllable session');
+        return own.Id;
+      })).then(id => api.ajax({type: 'POST', url: api.getUrl('Sessions/' + id + '/Playing', {
+        playCommand: 'PlayNow', itemIds: itemId, startPositionTicks: Math.max(0, Math.round(seconds)) * 10000000
+      })}))
+    };
+  }
+
   const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle:'medium', timeStyle:'short'});
   function mergeRecords(decodeRows, transportRows, captures) {
     var map = {};
@@ -83,6 +104,7 @@ function initHealth(root, api) {
       if (/^[a-f0-9]{32}$/i.test(itemId) && api?.serverId && api.getImageUrl) {
         rec.mediaUrl = '#/details?id=' + itemId + '&serverId=' + encodeURIComponent(api.serverId());
         rec.imageUrl = api.getImageUrl(itemId, {type:'Primary', maxWidth:480, quality:85});
+        rec.player = mediaPlayer(itemId);
       }
       records.push(rec);
     }

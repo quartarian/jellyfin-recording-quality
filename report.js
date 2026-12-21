@@ -240,6 +240,7 @@ function drawReport(detail, record, saved, onChange) {
       const colors = themeColors(plot);
       lanes.forEach((ln, i) => drawLane(i, ln, colors));
       out.textContent = fmt(cursor);
+      if (playButton) playButton.textContent = 'Play from ' + fmt(cursor);
       zoomIn.disabled = width <= minWidth;
       zoomOut.disabled = whole.disabled = width === dur;
       if (persist) onChange({cursor, viewStart, viewEnd});
@@ -266,7 +267,39 @@ function drawReport(detail, record, saved, onChange) {
     const whole = zoomBtn('Whole', null, 'fit_screen');
     const zoomOut = zoomBtn('− Zoom out', 2, 'zoom_out');
     const zoomIn = zoomBtn('+ Zoom in', .5, 'zoom_in');
-    tools.appendChild(out); el.appendChild(tools); el.appendChild(plot);
+    tools.appendChild(out); el.appendChild(tools);
+    // Playback starts the media at the selected second through Jellyfin's remote control API.
+    let playButton = null;
+    if (record.player) {
+      const playRow = document.createElement('div'); playRow.className = 'tools play-row';
+      const message = document.createElement('span'); message.className = 'fieldDescription';
+      const start = (target, label) => {
+        message.textContent = 'Starting playback' + (label ? ' on ' + label : '') + '…';
+        record.player.play(target, cursor).then(
+          () => { message.textContent = label ? 'Playing on ' + label + '.' : ''; },
+          () => { message.textContent = 'Could not start playback.'; });
+      };
+      playButton = healthButton('raised button-submit');
+      playButton.addEventListener('click', () => start(null, ''));
+      const elsewhere = healthButton('raised');
+      elsewhere.textContent = 'Play on…';
+      elsewhere.addEventListener('click', () => {
+        elsewhere.disabled = true;
+        record.player.targets().then(list => {
+          elsewhere.remove();
+          if (!list.length) message.textContent = 'No other devices can be controlled right now.';
+          list.forEach(t => {
+            const b = healthButton('raised');
+            b.textContent = t.name;
+            b.addEventListener('click', () => start(t.id, t.name));
+            playRow.insertBefore(b, message);
+          });
+        }, () => { elsewhere.disabled = false; message.textContent = 'Could not list devices.'; });
+      });
+      playRow.appendChild(playButton); playRow.appendChild(elsewhere); playRow.appendChild(message);
+      el.appendChild(playRow);
+    }
+    el.appendChild(plot);
     plot.addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {

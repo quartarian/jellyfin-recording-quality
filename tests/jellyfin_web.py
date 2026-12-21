@@ -43,6 +43,20 @@ browser_test = '''
             if SHOTS: page.screenshot(path=str(SHOTS / ('list-' + theme + '.png')), full_page=True)
             rows.first.click()
             page.locator('.rh [data-rh=detail] canvas').first.wait_for()
+            if theme == 'dark':
+                # Play from the selected second: intercept the remote-control call to this browser.
+                plays = []
+                page.route('**/Sessions/*/Playing?*', lambda route: (plays.append(route.request.url), route.fulfill(status=204)))
+                page.locator('.rh .plot').press('ArrowRight')
+                cursor = page.locator('.rh [data-rh=detail] output').inner_text()
+                play = page.locator('.rh .play-row button').first
+                assert play.inner_text() == 'Play from ' + cursor
+                play.click()
+                page.wait_for_function('() => !document.querySelector(".rh .play-row .fieldDescription").textContent.startsWith("Starting")')
+                minutes, seconds = cursor.split(':')
+                ticks = (int(minutes) * 60 + int(seconds)) * 10000000
+                assert len(plays) == 1 and 'startPositionTicks=' + str(ticks) in plays[0] and 'itemIds=' + 'a' * 32 in plays[0], plays
+                assert page.locator('.rh .play-row .fieldDescription').inner_text() == ''
             if SHOTS: page.screenshot(path=str(SHOTS / ('report-' + theme + '.png')), full_page=True)
             page.go_back()
             page.locator('.rh [data-rh=listView]').wait_for(state='visible')
