@@ -63,8 +63,7 @@ function initHealth(root, api) {
       const date = Date.parse(info.recorded_at);
       if (Number.isFinite(date)) {
         rec.recorded = new Date(date);
-        rec.dateLabel = (info.date_source === 'created' ? 'Estimated · ' : 'Recorded · ') +
-          dateFormat.format(rec.recorded);
+        rec.dateLabel = 'Recorded · ' + dateFormat.format(rec.recorded);
       }
       if (source === 'server' && /^[a-f0-9]{32}$/i.test(info.item_id) && api?.serverId && api.getImageUrl) {
         rec.mediaUrl = '#/details?id=' + info.item_id + '&serverId=' + encodeURIComponent(api.serverId());
@@ -133,7 +132,8 @@ function initHealth(root, api) {
     var el = $('list');
     if (!el) return;
     while (el.firstChild) el.removeChild(el.firstChild);
-    if (!filtered.length) el.textContent = 'No matching reports.';
+    if (!filtered.length) el.textContent = $('filter').value === 'issues' && allRecords.length
+      ? 'No matching issues. Choose All recordings to see the full list.' : 'No matching reports.';
     var start = page * perPage;
     var end = Math.min(start + perPage, filtered.length);
     for (var i = start; i < end; i++) {
@@ -187,46 +187,64 @@ function initHealth(root, api) {
   }
 
   function showReport(rec, savedGraph) {
+    const index = filtered.indexOf(rec);
+    $('listView').hidden = true;
+    $('reportView').hidden = false;
+    $('previousReport').disabled = index <= 0;
+    $('nextReport').disabled = index >= filtered.length - 1;
+    setText('position', (index + 1) + ' of ' + filtered.length);
     const detail = $('detail');
-    detail.hidden = false;
     drawReport(detail, rec, savedGraph, view => {
       graph = view;
       saveView();
     });
     detail.focus({preventScroll:true});
-    detail.scrollIntoView({block:'start'});
+    $('reportView').scrollIntoView({block:'start'});
   }
 
   function onRowClick(e) {
-    const rec = filtered[Number(e.currentTarget.dataset.idx)];
+    openReport(Number(e.currentTarget.dataset.idx), true);
+  }
+
+  function indexOfReport(target) {
+    return target ? filtered.findIndex(r => r.path === target.path &&
+      (r.d?.size ?? r.p?.bytes) === target.size) : -1;
+  }
+
+  function openReport(index, push) {
+    const rec = filtered[index];
     if (!rec) return;
-    const size = rec.d?.size ?? rec.p.bytes;
-    if (selected?.path === rec.path && selected.size === size) {
-      $('detail').scrollIntoView({block:'start'});
-      return;
-    }
-    selected = {path:rec.path, size};
+    selected = {path:rec.path, size:rec.d?.size ?? rec.p.bytes};
+    page = Math.floor(index / perPage);
     graph = null;
-    saveView(true);
+    // Adjacent reports share one history entry so Back always returns to the list.
+    saveView(push);
     showReport(rec, null);
   }
+
+  $('previousReport').onclick = () => openReport(indexOfReport(selected) - 1, false);
+  $('nextReport').onclick = () => openReport(indexOfReport(selected) + 1, false);
+  $('returnList').onclick = () => history.back();
 
   function restoreView(state, navigating = false) {
     const previous = selected;
     const view = state?.source === source ? state : null;
     $('search').value = view?.search ?? '';
-    $('filter').value = view?.filter ?? 'all';
+    $('filter').value = view?.filter ?? 'issues';
     applyFilter(view?.page ?? 0);
     const target = view?.selected;
-    const rec = target && filtered.find(r => r.path === target.path &&
-      (r.d?.size ?? r.p?.bytes) === target.size);
+    const rec = filtered[indexOfReport(target)];
     if (rec) {
       selected = target;
       graph = view.graph;
       showReport(rec, graph);
     } else if (navigating) {
-      const idx = filtered.findIndex(r => r.path === previous?.path &&
-        (r.d?.size ?? r.p?.bytes) === previous?.size);
+      const idx = indexOfReport(previous);
+      if (idx >= 0 && Math.floor(idx / perPage) !== page) {
+        page = Math.floor(idx / perPage);
+        renderList();
+        saveView();
+      }
       const row = $('list').querySelector('[data-idx="' + idx + '"]') || $('list').firstElementChild;
       row?.focus({preventScroll:true});
       row?.scrollIntoView({block:'nearest'});
@@ -264,7 +282,7 @@ function initHealth(root, api) {
     var searchEl = $('search');
     var filterEl = $('filter');
     var q = searchEl ? searchEl.value.toLowerCase() : '';
-    var mode = filterEl ? filterEl.value : 'all';
+    var mode = filterEl ? filterEl.value : 'issues';
     filtered = allRecords.filter(function(r) {
       if (q && r.path.toLowerCase().indexOf(q) === -1) return false;
       if (mode === 'issues' && !r.issues) return false;
@@ -275,9 +293,9 @@ function initHealth(root, api) {
     selected = graph = null;
     renderSummary();
     renderList();
-    var det = $('detail');
-    det.hidden = true;
-    det.replaceChildren();
+    $('reportView').hidden = true;
+    $('listView').hidden = false;
+    $('detail').replaceChildren();
   }
 
   function loadArchive() {

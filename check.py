@@ -60,18 +60,40 @@ with sync_playwright() as runner:
     page.set_default_timeout(3000)
     page.get_by_text("Test timer", exact=False).first.wait_for()
     assert '78' in page.locator('[data-rh=tuners]').inner_text()
+    listing = page.locator('[data-rh=listView]')
+    mode = page.locator('[data-rh=filter]')
+    rows = page.locator('[data-rh=list] button')
+    previous = page.locator('[data-rh=previousReport]')
+    following = page.locator('[data-rh=nextReport]')
+    def back_to_list():
+        page.locator('[data-rh=returnList]').click()
+        listing.wait_for(state='visible')
+    assert mode.input_value() == 'issues'
+    assert rows.count() == 1 and 'old.ts' in rows.first.inner_text()
+    assert summary_counts(page)['Total'] == 2
+    mode.select_option('all')
     newest = page.locator('[data-rh=list] button').first
     newest.locator('.healthy').wait_for()
     assert 'new.ts' in newest.inner_text() and '2026' in newest.inner_text()
-    assert 'Estimated' in page.locator('[data-rh=list] button').last.inner_text()
+    last_text = page.locator('[data-rh=list] button').last.inner_text()
+    assert 'Recorded' in last_text and '2025' in last_text
     newest.click()
+    assert listing.is_hidden() and previous.is_disabled()
     assert page.locator('a.media-link:has(img)').get_attribute('href') == '#/details?id=' + 'a'*32 + '&serverId=testserver'
+    following.click()
+    assert following.is_disabled() and page.locator('[data-rh=detail] h2').inner_text() == 'old.ts'
+    previous.click()
+    assert page.locator('[data-rh=detail] h2').inner_text() == 'new.ts'
+    back_to_list()
+    assert mode.input_value() == 'all'
+    mode.select_option('issues')
     page.locator('[data-rh=files]').set_input_files([str(f) for f in fixture_files()])
     page.locator('[data-rh=list] button').filter(has_text='Testorama').wait_for()
     print(page.locator('[data-rh=summary]').inner_text())
     assert summary_counts(page) == {"Total": 2, "With issues": 1, "Partial": 0, "Suspected gaps": 1}
     page.locator('[data-rh=search]').fill("Testorama")
     page.locator('[data-rh=list] button').first.click()
+    assert previous.is_disabled() and following.is_disabled()
     assert page.locator('canvas').count() == 3
     assert page.locator('.label b').first.inner_text() == '42 · max 42'
     gap_card = page.locator('[data-rh=detail] article').filter(has_text='Suspected gaps')
@@ -103,6 +125,7 @@ with sync_playwright() as runner:
     assert page.locator('.axis span').all_inner_texts() == ['0:00', '15:00', '30:00']
     assert page.locator('output').inner_text() == pinned_output
     assert page.evaluate("history.state.key === 'jellyfin' && history.state.idx === 7")
+    back_to_list()
     page.locator('[data-rh=search]').fill('')
     page.locator('[data-rh=files]').set_input_files({
         "name": "fixture.jsonl", "mimeType": "text/plain",
@@ -111,7 +134,20 @@ with sync_playwright() as runner:
     page.locator('[data-rh=list] button').filter(has_text='<img src=x>').click()
     assert page.locator('canvas, img').count() == 0
     assert '102' in page.locator('[data-rh=detail]').inner_text()
+    back_to_list()
     assert summary_counts(page) == {"Total": 1, "With issues": 1, "Partial": 1, "Suspected gaps": 1}
+    # Traverse the page boundary without adding a history entry per report.
+    page.locator('[data-rh=files]').set_input_files({
+        "name": "pages.jsonl", "mimeType": "text/plain",
+        "buffer": b'\n'.join(b'{"path":"show%d.ts","bytes":5,"duration_s":30,"packets":12,"tei":1}' % i
+                             for i in range(10))
+    })
+    rows.filter(has_text='show7.ts').click()
+    following.click()
+    assert page.locator('[data-rh=position]').inner_text() == '9 of 10'
+    back_to_list()
+    assert rows.first.inner_text().startswith('show8.ts')
+    assert rows.first.evaluate('el => document.activeElement === el')
     assert not errors, errors
     print("Browser acceptance passed")
     browser.close()

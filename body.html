@@ -56,6 +56,11 @@
 .rh .plot:focus-visible{outline:2px solid #0cf}
 .rh .plot canvas{cursor:crosshair;min-width:0;touch-action:pan-y;user-select:none}
 .rh .tools{align-items:center}
+.rh .report-nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.rh .report-nav button:first-child{margin-right:auto}
+.rh .report-nav span{font-size:.9rem;color:#b4ccdf}
+.rh [data-rh=reportView]{scroll-margin-top:5rem}
+.rh .list button{scroll-margin-top:5rem}
 .rh .plot.pannable canvas{cursor:grab}
 .rh .plot.pannable canvas:active{cursor:grabbing}
 @media(max-width:540px){
@@ -68,6 +73,7 @@
  .rh .grid{grid-template-columns:1fr}
 }
 </style>
+<div data-rh="listView">
 <div class="hdr">
 <h1>Recording Health</h1>
 <button data-rh="refresh">Refresh</button>
@@ -84,12 +90,12 @@
 </section>
 <section>
 <h2>Recordings</h2>
-<p>Newest first. Estimated dates use Jellyfin’s item creation time.</p>
+<p>Newest first.</p>
 <div class="controls">
 <input data-rh="search" type="search" placeholder="Search…" aria-label="Search">
 <select data-rh="filter" aria-label="Filter">
-<option value="all">All</option>
-<option value="issues">Issues</option>
+<option value="issues" selected>With issues</option>
+<option value="all">All recordings</option>
 <option value="partial">Partial</option>
 </select>
 </div>
@@ -104,5 +110,14 @@
 <span data-rh="page"></span>
 </div>
 </section>
-<section data-rh="detail" tabindex="-1" hidden></section>
+</div>
+<div data-rh="reportView" hidden>
+<nav class="report-nav" aria-label="Recording reports">
+<button data-rh="returnList">← Back to list</button>
+<button data-rh="previousReport">Previous</button>
+<span data-rh="position" aria-live="polite"></span>
+<button data-rh="nextReport">Next</button>
+</nav>
+<section data-rh="detail" tabindex="-1"></section>
+</div>
 </div>
