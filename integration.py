@@ -97,12 +97,15 @@ try:
         copy.write_bytes(subprocess.check_output(['docker','exec',container,'sh','-c',
             'cd /config/data/recording-health && cat reports.db']))
         with sqlite3.connect(copy) as db:
-            assert db.execute('PRAGMA user_version').fetchone()==(2,)
+            assert db.execute('PRAGMA user_version').fetchone()==(3,)
             db.execute("PRAGMA journal_mode=DELETE")
             db.execute("INSERT INTO captures(capture_id,timer_id,path,title,channel,started_at,ended_at,status,tuner) "
                        "VALUES(4,'t','/media/sample.ts','Sample','3.1','2026-01-01T23:30:00+00:00','2026-01-01T23:30:10+00:00','completed','tuner0')")
             db.executemany('INSERT INTO samples VALUES(4,?,?,?,?,?,?,?)',
                            [(0,100,91,100,3.5e6,0,'tuner0'),(1,100,60,62,3.5e6,0,'tuner0'),(2,None,None,None,None,2,None)])
+            db.execute("INSERT INTO transport VALUES(4,'complete',1,1000,5,1,2,0,0,102.5,10,1,'2026-01-01T23:30:10+00:00')")
+            db.execute('INSERT INTO transport_seconds VALUES(4,1,1,2,0)')
+            db.execute('INSERT INTO transport_gaps VALUES(4,3,102.5)')
         db.close()
         execute('sh','-c','rm -f /config/data/recording-health/reports.db*')
         subprocess.run(['docker','exec','-i',container,'sh','-c','cat > /config/data/recording-health/reports.db'],
@@ -111,9 +114,11 @@ try:
     assert capture['seconds']==10 and capture['samples']==3 and capture['coverage']==0.2
     assert capture['min_symbol']==62 and capture['symbol_dips']==1 and capture['status']=='completed'
     assert json.loads(api('RecordingHealth/Captures/4/Samples'))[1]==[1,100,60,62,3.5e6,0]
+    assert capture['transport']=={'state':'complete','tei':1,'continuity':2,'sync_losses':0,'gap_seconds':102.5,'position':10.0,'live':True}
+    assert json.loads(api('RecordingHealth/Captures/4/Transport'))=={'seconds':[[1,1,2,0]],'gaps':[[3,102.5]]}
     api('Users/New',dict(Name='viewer',Password=password))
     token=json.loads(api('Users/AuthenticateByName',dict(Username='viewer',Pw=password)))['AccessToken']
-    for path in ['Reports','Tuners','Captures','Captures/4/Samples']:
+    for path in ['Reports','Tuners','Captures','Captures/4/Samples','Captures/4/Transport']:
         assert api('RecordingHealth/'+path,code=True)=='403'
     print('Jellyfin admin page, archive, tuner endpoint and authorization passed')
 except Exception:

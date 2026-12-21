@@ -66,7 +66,8 @@ with sync_playwright() as runner:
        min_strength:90,min_quality:90,min_symbol:100,symbol_dips:0},
       {capture_id:2,item_id:null,path:'live.ts',size:null,title:'Live show',channel:'3.1',started_at:'2024-02-13T12:00:00Z',
        ended_at:null,status:'recording',tuner:'tuner0',seconds:20,samples:3,coverage:0.1,
-       min_strength:80,min_quality:60,min_symbol:62,symbol_dips:1},
+       min_strength:80,min_quality:60,min_symbol:62,symbol_dips:1,
+       transport:{state:'scanning',tei:0,continuity:3,sync_losses:0,gap_seconds:2.5,position:19,live:true}},
       {capture_id:3,item_id:null,path:'quiet.ts',size:5,title:'Quiet show',channel:'8.3',started_at:'2023-02-13T12:00:00Z',
        ended_at:'2023-02-13T12:01:00Z',status:'completed',tuner:'tuner0',seconds:60,samples:60,coverage:1,
        min_strength:84,min_quality:64,min_symbol:100,symbol_dips:0}
@@ -80,6 +81,7 @@ with sync_playwright() as runner:
         'RecordingHealth/Tuners': [{device:1,tuners:[{resource:"tuner0",strength:78,quality:90,symbol:100,channel:"5.1"}]}],
         'RecordingHealth/Captures/1/Samples': [[0,90,90,100,3e6,0]],
         'RecordingHealth/Captures/3/Samples': [[0,84,64,100,4e5,0]],
+        'RecordingHealth/Captures/2/Transport': {seconds:[[5,0,3,0]], gaps:[[6,2.5]]},
         'RecordingHealth/Captures/2/Samples': [[0,95,90,100,3e6,0],[5,80,60,62,3e6,0],[6,null,null,null,null,2]]
       })[path],
       ajax: async req => req.url === 'packets' ? window.__reports.packets : window.__reports.decode
@@ -122,13 +124,18 @@ with sync_playwright() as runner:
     following.click()
     assert page.locator('[data-rh=detail] h2').inner_text() == 'Live show'
     page.locator('[data-rh=detail] canvas').first.wait_for()
-    assert page.locator('[data-rh=detail] canvas').count() == 3
+    # Three signal lanes plus the live packet-error lane.
+    assert page.locator('[data-rh=detail] canvas').count() == 4
+    assert page.locator('.label b').nth(3).inner_text() == '3 · max 3'
+    gaps_card = page.locator('[data-rh=detail] article').filter(has_text='Suspected gaps').inner_text()
+    assert '2.5' in gaps_card
     reception = page.locator('[data-rh=detail] article').filter(has_text='Reception').inner_text()
     assert 'tuner0' in reception and '62%' in reception
     # Initial cursor lands on the symbol-quality dip.
     assert page.locator('.label b').nth(2).inner_text() == '62%'
     page.locator('.plot').press('ArrowRight')
     assert page.locator('.label b').nth(2).inner_text() == 'Tuner uncertain'
+    assert page.locator('.label b').nth(3).inner_text() == 'Signal gap · 3 s missing'
     previous.click()
     previous.click()
     assert page.locator('[data-rh=detail] h2').inner_text() == 'new.ts'

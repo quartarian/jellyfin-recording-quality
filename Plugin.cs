@@ -81,8 +81,9 @@ public sealed class RecordingHealthController : ControllerBase
         cmd.CommandText = """
             SELECT c.capture_id, c.item_id, c.path, c.size, c.title, c.channel, c.channel_name,
                    c.started_at, c.ended_at, c.status, c.tuner, count(s.t), coalesce(sum(s.state = 0), 0),
-                   min(s.strength), min(s.quality), min(s.symbol), coalesce(sum(s.state = 0 AND s.symbol < 100), 0)
-            FROM captures c LEFT JOIN samples s USING(capture_id)
+                   min(s.strength), min(s.quality), min(s.symbol), coalesce(sum(s.state = 0 AND s.symbol < 100), 0),
+                   t.state, t.tei, t.continuity, t.sync_losses, t.gap_seconds, t.position, t.live
+            FROM captures c LEFT JOIN samples s USING(capture_id) LEFT JOIN transport t USING(capture_id)
             GROUP BY c.capture_id ORDER BY c.started_at DESC, c.capture_id DESC
             """;
         using var r = cmd.ExecuteReader();
@@ -102,7 +103,13 @@ public sealed class RecordingHealthController : ControllerBase
                 ["tuner"] = Value(10), ["seconds"] = seconds, ["samples"] = r.GetInt64(11),
                 ["coverage"] = seconds > 0 ? Math.Min(1.0, r.GetInt64(12) / (double)seconds) : 0.0,
                 ["min_strength"] = Value(13), ["min_quality"] = Value(14), ["min_symbol"] = Value(15),
-                ["symbol_dips"] = r.GetInt64(16)
+                ["symbol_dips"] = r.GetInt64(16),
+                ["transport"] = r.IsDBNull(17) ? null : new Dictionary<string, object?>
+                {
+                    ["state"] = r.GetString(17), ["tei"] = r.GetInt64(18), ["continuity"] = r.GetInt64(19),
+                    ["sync_losses"] = r.GetInt64(20), ["gap_seconds"] = r.GetDouble(21), ["position"] = r.GetDouble(22),
+                    ["live"] = r.GetInt64(23) == 1
+                }
             });
         }
 
@@ -127,6 +134,33 @@ public sealed class RecordingHealthController : ControllerBase
         }
 
         return Content(JsonSerializer.Serialize(rows), "application/json");
+    }
+
+    [HttpGet("Captures/{id:long}/Transport")]
+    public IActionResult GetTransport([FromRoute] long id)
+    {
+        Response.Headers.CacheControl = "no-store";
+        using var db = ReportStore.Open(_paths, writable: false);
+        if (db is null) return NotFound();
+        List<long[]> Rows(string sql, int columns)
+        {
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("$id", id);
+            using var r = cmd.ExecuteReader();
+            var rows = new List<long[]>();
+            while (r.Read()) rows.Add(Enumerable.Range(0, columns).Select(i => r.GetInt64(i)).ToArray());
+            return rows;
+        }
+
+        var seconds = Rows("SELECT t, tei, continuity, sync_losses FROM transport_seconds WHERE capture_id=$id ORDER BY t", 4);
+        using var gapsCmd = db.CreateCommand();
+        gapsCmd.CommandText = "SELECT t, seconds FROM transport_gaps WHERE capture_id=$id ORDER BY t";
+        gapsCmd.Parameters.AddWithValue("$id", id);
+        using var g = gapsCmd.ExecuteReader();
+        var gaps = new List<double[]>();
+        while (g.Read()) gaps.Add([g.GetInt64(0), g.GetDouble(1)]);
+        return Content(JsonSerializer.Serialize(new { seconds, gaps }), "application/json");
     }
 
     [HttpGet("Tuners")]

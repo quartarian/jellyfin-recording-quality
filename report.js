@@ -117,8 +117,11 @@ function drawReport(detail, record, saved, onChange) {
   } else card('Transport', 'Not checked');
   const dm = d && Array.isArray(d.damage_map) ? d.damage_map : null;
   const samples = Array.isArray(record.samples) ? record.samples : null;
-  const dur = complete ? Math.ceil(d.duration_s) : (samples && samples.length && record.c ? record.c.seconds : 0);
-  if ((dm && complete) || (samples && samples.length)) {
+  // Packet evidence read live from the DVR file: [[t, tei, continuity, sync]] and gaps [[t, seconds]].
+  const transport = record.transport && Array.isArray(record.transport.seconds) ? record.transport : null;
+  const captured = record.c ? Math.max(record.c.seconds || 0, Math.ceil((record.c.transport && record.c.transport.position) || 0)) : 0;
+  const dur = complete ? Math.ceil(d.duration_s) : ((samples && samples.length) || transport ? captured : 0);
+  if (dur > 0 && ((dm && complete) || (samples && samples.length) || transport)) {
     const skip = 2, tail = 5;
     const hasDamage = !!(dm && complete);
     const entries = hasDamage ? dm.map(([s, ...values]) => [Math.round(s), ...values])
@@ -137,6 +140,7 @@ function drawReport(detail, record, saved, onChange) {
       lanes.push({ name: 'Signal quality', idx: 2, kind: 'signal', color: '#c98138' });
       lanes.push({ name: 'Symbol quality', idx: 3, kind: 'signal', color: '#9570cb' });
     }
+    if (transport) lanes.push({ name: 'Packet errors', kind: 'packets', color: '#d0505a' });
     if (hasDamage) {
       lanes.push({ name: 'Concealed Blocks', idx: 1, color: '#398ace' });
       lanes.push({ name: 'Video Errors', idx: 2, color: '#d35c52' });
@@ -152,6 +156,10 @@ function drawReport(detail, record, saved, onChange) {
     });
     const sampleMap = new Map();
     if (samples) samples.forEach(row => sampleMap.set(row[0], row));
+    const packetMap = new Map();
+    const gaps = transport ? transport.gaps.filter(g => Array.isArray(g) && isFinite(g[0]) && isFinite(g[1])) : [];
+    if (transport) transport.seconds.forEach(row => packetMap.set(row[0], (row[1] || 0) + (row[2] || 0) + (row[3] || 0)));
+    const gapAt = t => gaps.find(g => t >= g[0] && t < g[0] + Math.max(1, g[1]));
     let viewStart = 0, viewEnd = dur;
     const plot = document.createElement('div'); plot.className = 'plot'; plot.tabIndex = 0;
     const canvases = [], labels = [];
@@ -178,7 +186,7 @@ function drawReport(detail, record, saved, onChange) {
       ctx.fillStyle = colors.ink;
       ctx.globalAlpha = .2;
       ctx.fillRect(0, H - 1, W, 1);
-      if (ln.kind !== 'signal') {
+      if (!ln.kind) {
         if (skip > viewStart) ctx.fillRect(0,0,(skip-viewStart)*W/span,H);
         if (end < viewEnd) ctx.fillRect((end-viewStart)*W/span,0,W,H);
       }
@@ -204,6 +212,24 @@ function drawReport(detail, record, saved, onChange) {
           } else if (row[5] !== 0) {
             ctx.globalAlpha = .2; ctx.fillRect(x1, 0, x2 - x1, H); ctx.globalAlpha = 1;
           }
+        });
+      } else if (ln.kind === 'packets') {
+        let laneMax = 0;
+        packetMap.forEach((v, t) => { if (t >= viewStart && t < viewEnd && v > laneMax) laneMax = v; });
+        const gap = gapAt(cursor);
+        labels[ci].textContent = gap ? 'Signal gap · ' + Math.round(gap[1]) + ' s missing'
+          : (packetMap.get(cursor) || 0) + ' · max ' + laneMax;
+        ctx.fillStyle = ln.color;
+        gaps.forEach(g => {
+          const x1 = (g[0] - viewStart) / span * W, x2 = (g[0] + Math.max(1, g[1]) - viewStart) / span * W;
+          if (x2 < 0 || x1 > W) return;
+          ctx.globalAlpha = .3; ctx.fillRect(x1, 0, Math.max(3, x2 - x1), H); ctx.globalAlpha = 1;
+        });
+        packetMap.forEach((v, t) => {
+          if (t < viewStart || t >= viewEnd || v <= 0) return;
+          const x = Math.round((t - viewStart - .5) / span * W);
+          const bh = Math.max(4, Math.round(v / laneMax * (H - 4)));
+          ctx.fillRect(x, H - bh, Math.max(4, Math.round(W / span)), bh);
         });
       } else {
       let laneMax = 0;

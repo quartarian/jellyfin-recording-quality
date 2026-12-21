@@ -47,6 +47,11 @@ internal sealed class DvrMonitor(
         /// <summary>Last refresh that reported this recording as in progress.</summary>
         public DateTime LastSeen { get; set; }
 
+        /// <summary>Cleared when the DVR has finished, so the packet scan drains to end of file.</summary>
+        public volatile bool Recording = true;
+
+        public Task? Scan { get; set; }
+
         /// <summary>Absent from the latest refresh; stop sampling but don't finish yet.</summary>
         public bool Missing { get; set; }
     }
@@ -88,6 +93,7 @@ internal sealed class DvrMonitor(
                 {
                     _lastLink = now;
                     LinkFinished(now);
+                    CatchUp(stoppingToken);
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
@@ -103,6 +109,62 @@ internal sealed class DvrMonitor(
     }
 
     private SqliteConnection Db() => ReportStore.Open(paths, writable: true)!;
+
+    private readonly HashSet<long> _scanning = new();
+    private Task? _catchUp;
+
+    // Read the recording's packets while the DVR writes it, so evidence survives post-processing.
+    private Task StartScan(Active capture, CancellationToken stoppingToken)
+    {
+        lock (_scanning) _scanning.Add(capture.Id);
+        var worker = new TransportWorker(capture.Id, capture.Path, Db, () => capture.Recording);
+        return Task.Run(() => Scan(worker, capture.Id, capture.Path, stoppingToken), stoppingToken);
+    }
+
+    private async Task Scan(TransportWorker worker, long id, string path, CancellationToken ct)
+    {
+        try
+        {
+            var state = await worker.RunAsync(ct).ConfigureAwait(false);
+            logger.LogInformation("Recording Health packet scan {State} for {Path}", state, path);
+        }
+        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(ex, "Recording Health packet scan failed for {Path}", path);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // Shutting down: the row stays 'scanning' and the file is rescanned later.
+        }
+        finally
+        {
+            lock (_scanning) _scanning.Remove(id);
+        }
+    }
+
+    // Scan finished captures that were missed or interrupted (e.g. by a restart), one at a time.
+    private void CatchUp(CancellationToken ct)
+    {
+        if (_catchUp is { IsCompleted: false }) return;
+        using var db = Db();
+        using var cmd = db.CreateCommand();
+        cmd.CommandText = """
+            SELECT c.capture_id, c.path FROM captures c LEFT JOIN transport t USING(capture_id)
+            WHERE c.status <> 'recording' AND (t.state IS NULL OR t.state = 'scanning')
+            ORDER BY c.started_at DESC
+            """;
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            var (id, path) = (r.GetInt64(0), r.GetString(1));
+            lock (_scanning) if (_scanning.Contains(id)) continue;
+            if (!File.Exists(path)) continue;
+            lock (_scanning) _scanning.Add(id);
+            var worker = new TransportWorker(id, path, Db, () => false) { Live = false };
+            _catchUp = Task.Run(() => Scan(worker, id, path, ct), ct);
+            return;
+        }
+    }
 
     // Reload captures left open by a restart; the next timer check closes stale ones.
     private void Recover()
@@ -145,11 +207,13 @@ internal sealed class DvrMonitor(
                 known.Recovered = false;
                 known.LastSeen = now;
                 known.Missing = false;
+                known.Scan ??= StartScan(known, stoppingToken: ct);
                 continue;
             }
 
             var started = Start(timer, path, now);
             started.LastSeen = now;
+            started.Scan = StartScan(started, ct);
             _active[key] = started;
         }
 
@@ -160,6 +224,7 @@ internal sealed class DvrMonitor(
             var timer = timers.FirstOrDefault(t => DvrId(t) == capture.TimerId);
             // The recording ended when it was last seen in progress, not when the grace period expired.
             Finish(capture, timer?.Status == RecordingStatus.Completed && !capture.Recovered, capture.LastSeen);
+            capture.Recording = false;
             _active.Remove(key);
         }
     }

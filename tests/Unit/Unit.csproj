@@ -10,6 +10,8 @@
   <ItemGroup>
     <!-- Compile the Jellyfin-independent capture logic directly. -->
     <Compile Include="../../Capture.cs" />
+    <Compile Include="../../TransportScan.cs" />
+    <Compile Include="../../TransportWorker.cs" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.11" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />

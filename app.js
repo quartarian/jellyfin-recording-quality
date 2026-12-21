@@ -84,6 +84,12 @@ function initHealth(root, api) {
       var target = existing ? map[existing] : (map[c.path + '|capture'] =
         { title: c.title || basename(c.path), path: c.path, d: null, p: null, grade: '', issues: false, partial: false });
       target.c = c;
+      // Live packet scans stand in for an imported packet scan.
+      var t = c.transport;
+      if (t && !target.p && (t.state === 'complete' || t.state === 'scanning')) {
+        target.p = { path: c.path, tei: t.tei, cc_errors: t.continuity, resyncs: t.sync_losses,
+          dropout_s: Math.round(t.gap_seconds * 10) / 10, duration_s: t.position, live: true };
+      }
     });
     var records = [];
     var keys = Object.keys(map);
@@ -260,9 +266,14 @@ function initHealth(root, api) {
     // Signal samples are loaded per report; refetch while the recording is still running.
     if (rec.c && api && (!rec.samples || rec.c.status === 'recording')) {
       detail.textContent = 'Loading signal readings…';
-      api.getJSON(api.getUrl('RecordingHealth/Captures/' + rec.c.capture_id + '/Samples'))
-        .then(rows => { rec.samples = Array.isArray(rows) ? rows : []; }, () => { rec.samples = []; })
-        .then(draw);
+      const base = 'RecordingHealth/Captures/' + rec.c.capture_id;
+      Promise.all([
+        api.getJSON(api.getUrl(base + '/Samples'))
+          .then(rows => { rec.samples = Array.isArray(rows) ? rows : []; }, () => { rec.samples = []; }),
+        rec.c.transport ? api.getJSON(api.getUrl(base + '/Transport'))
+          .then(data => { rec.transport = data && Array.isArray(data.seconds) ? data : null; }, () => { rec.transport = null; })
+          : Promise.resolve()
+      ]).then(draw);
     } else draw();
   }
 

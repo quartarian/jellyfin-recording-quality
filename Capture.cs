@@ -11,7 +11,7 @@ namespace Jellyfin.Plugin.RecordingHealth;
 /// <summary>Plugin database schema and upgrades.</summary>
 public static class Schema
 {
-    public const int Version = 2;
+    public const int Version = 3;
 
     private const string V1 = """
         CREATE TABLE IF NOT EXISTS recordings(
@@ -70,6 +70,31 @@ public static class Schema
         ) WITHOUT ROWID;
         """;
 
+    // Packet-level evidence read from the recording file while the DVR writes it. Seconds are on
+    // the broadcast clock from the start of the file; only seconds with problems are stored.
+    private const string V3 = """
+        CREATE TABLE transport(
+          capture_id INTEGER PRIMARY KEY REFERENCES captures ON DELETE CASCADE,
+          state TEXT NOT NULL CHECK(state IN ('scanning','complete','unsupported','failed')),
+          live INTEGER NOT NULL,
+          bytes INTEGER NOT NULL, packets INTEGER NOT NULL,
+          tei INTEGER NOT NULL, continuity INTEGER NOT NULL, sync_losses INTEGER NOT NULL,
+          clock_resets INTEGER NOT NULL, gap_seconds REAL NOT NULL, position REAL NOT NULL,
+          parser INTEGER NOT NULL, updated_at TEXT NOT NULL
+        );
+        CREATE TABLE transport_seconds(
+          capture_id INTEGER NOT NULL REFERENCES captures ON DELETE CASCADE,
+          t INTEGER NOT NULL,
+          tei INTEGER NOT NULL, continuity INTEGER NOT NULL, sync_losses INTEGER NOT NULL,
+          PRIMARY KEY(capture_id, t)
+        ) WITHOUT ROWID;
+        CREATE TABLE transport_gaps(
+          capture_id INTEGER NOT NULL REFERENCES captures ON DELETE CASCADE,
+          t INTEGER NOT NULL, seconds REAL NOT NULL,
+          PRIMARY KEY(capture_id, t)
+        ) WITHOUT ROWID;
+        """;
+
     /// <summary>Create or upgrade the schema. Safe to call on every open.</summary>
     public static void Ensure(SqliteConnection db)
     {
@@ -78,6 +103,7 @@ public static class Schema
         using var tx = db.BeginTransaction();
         if (version < 1) Exec(db, V1, tx);
         if (version < 2) Exec(db, V2, tx);
+        if (version < 3) Exec(db, V3, tx);
         Exec(db, "PRAGMA user_version=" + Version.ToString(CultureInfo.InvariantCulture), tx);
         tx.Commit();
         // WAL lets the dashboard read while the collector writes.

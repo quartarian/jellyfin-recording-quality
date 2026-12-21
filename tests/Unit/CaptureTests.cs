@@ -58,14 +58,18 @@ public class CaptureTests
             """);
         Schema.Ensure(db);
         Schema.Ensure(db);
-        Assert.Equal(2, Schema.Scalar(db, "PRAGMA user_version"));
+        Assert.Equal(Schema.Version, Schema.Scalar(db, "PRAGMA user_version"));
         Assert.Equal(1, Schema.Scalar(db, "SELECT count(*) FROM recordings"));
         Schema.Exec(db, """
             INSERT INTO captures(capture_id,timer_id,path,started_at,status) VALUES(1,'t','/media/b.ts','2026-01-01T00:00:00+00:00','recording');
             INSERT INTO samples VALUES(1,0,90,80,100,1,0,'tuner0'),(1,1,NULL,NULL,NULL,NULL,2,NULL);
+            INSERT INTO transport VALUES(1,'complete',1,10,1,0,0,0,0,0,1,1,'2026-01-01T00:00:00+00:00');
+            INSERT INTO transport_seconds VALUES(1,5,0,2,0);
+            INSERT INTO transport_gaps VALUES(1,9,102.5);
             DELETE FROM captures;
             """);
-        Assert.Equal(0, Schema.Scalar(db, "SELECT count(*) FROM samples"));
+        foreach (var table in new[] { "samples", "transport", "transport_seconds", "transport_gaps" })
+            Assert.Equal(0, Schema.Scalar(db, "SELECT count(*) FROM " + table));
     }
 
     [Fact]
