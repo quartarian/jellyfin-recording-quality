@@ -33,6 +33,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-test.txt
 .venv/bin/python -m playwright install --with-deps chromium --only-shell
 .venv/bin/python check.py
+.venv/bin/python tests/touch.py
 package=$(mktemp -d)
 cp bin/Release/net9.0/Jellyfin.Plugin.RecordingHealth.dll "$package/"
 python3 integration.py jellyfin/jellyfin:10.11.6 "$package"

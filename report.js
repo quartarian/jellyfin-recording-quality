@@ -15,7 +15,9 @@ function drawReport(detail, record, saved, onChange) {
     card('Duration', fmt(dur));
     card('Video Damaged', (num(d.video_damaged_seconds) != null ? num(d.video_damaged_seconds) + 's' : '—'));
     card('Sound', d.audio_checked ? (num(d.audio_damaged_seconds) != null ? num(d.audio_damaged_seconds) + 's affected' : '—') : 'Unavailable');
-    card('Affected minutes', `${d.minutes_damaged ?? '—'} of ${d.minutes ?? '—'}`);
+    // Jellyfin Web treats dollar-brace expressions as localization tokens.
+    card('Minutes with picture damage', num(d.minutes_damaged) == null || num(d.minutes) == null
+      ? 'Unavailable' : d.minutes_damaged + ' of ' + d.minutes + ' minutes had at least one damaged second.');
     card('Longest Run', num(d.longest_damaged_run_s) != null ? d.longest_damaged_run_s + 's' : '—');
     card('Patched', num(d.patched_pct) != null ? d.patched_pct + '%' : '—');
   } else {
@@ -32,12 +34,13 @@ function drawReport(detail, record, saved, onChange) {
   const dur = complete ? Math.ceil(d.duration_s) : 0;
   if (dm && dur > 7) {
     const skip = 2, tail = 5;
-    const entries = dm.filter(e => Array.isArray(e) && e[0] >= skip && e[0] < dur - tail);
+    const entries = dm.map(([s, ...values]) => [Math.round(s), ...values])
+      .filter(e => e[0] >= skip && e[0] < dur - tail);
     const maxSec = entries.length ? entries[entries.length - 1][0] : 0;
     const truncated = dm.length >= 3000;
     const end = truncated ? Math.min(maxSec + 1, dur - tail) : dur - tail;
     const hint = document.createElement('p');
-    hint.textContent = 'Select a second to compare counts. Gray areas were not measured. ' +
+    hint.textContent = 'Tap to select a second. Zoom in and swipe left or right to scroll. Gray areas were not measured. ' +
       (truncated ? 'This scan saved only its first 3,000 affected seconds.' : '');
     el.appendChild(hint);
     const lanes = [
@@ -48,7 +51,11 @@ function drawReport(detail, record, saved, onChange) {
     const W = 1000, H = 62;
     let cursor;
     const secMap = new Map();
-    entries.forEach(e => secMap.set(e[0], e));
+    entries.forEach(e => {
+      const existing = secMap.get(e[0]);
+      if (existing) lanes.forEach(lane => { existing[lane.idx] += e[lane.idx]; });
+      else secMap.set(e[0], e);
+    });
     let viewStart = 0, viewEnd = dur;
     const plot = document.createElement('div'); plot.className = 'plot'; plot.tabIndex = 0;
     const canvases = [], labels = [];
@@ -75,23 +82,24 @@ function drawReport(detail, record, saved, onChange) {
       let laneMax = 0;
       secMap.forEach((e, s) => { if (s >= viewStart && s < viewEnd && e[ln.idx] > laneMax) laneMax = e[ln.idx]; });
       const value = secMap.get(cursor)?.[ln.idx] ?? 0;
-      labels[ci].textContent = cursor < skip || cursor >= end ? 'No data' : `${value} · max ${laneMax}`;
+      labels[ci].textContent = cursor < skip || cursor >= end ? 'No data' : value + ' · max ' + laneMax;
       secMap.forEach((e, s) => {
         if (s < viewStart || s >= viewEnd) return;
         const v = e[ln.idx] || 0; if (v <= 0) return;
-        const x = Math.round((s - viewStart) / span * W);
+        const x = Math.round((s - viewStart - .5) / span * W);
         const bh = Math.max(4, Math.round(v / laneMax * (H - 4)));
         ctx.fillStyle = ln.color; ctx.fillRect(x, H - bh, Math.max(4, Math.round(W / span)), bh);
       });
-      const cx = Math.round((cursor + .5 - viewStart) / span * W);
+      const cx = Math.round((cursor - viewStart) / span * W);
       ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
     }
     let zoom = 'Whole';
     function update(persist = true) {
-      cursor = Math.max(0, Math.min(cursor, dur - 1));
+      cursor = Math.max(0, Math.min(Math.round(cursor), dur - 1));
       const width = viewEnd - viewStart;
+      plot.classList.toggle('pannable', width < dur);
       if (cursor < viewStart || cursor >= viewEnd) {
-        viewStart = Math.min(dur-width, Math.max(0, cursor - Math.floor(width/2)));
+        viewStart = cursor < viewStart ? cursor : cursor - width + 1;
         viewEnd = viewStart + width;
       }
       aS.textContent = fmt(viewStart); aM.textContent = fmt(Math.round((viewStart + viewEnd) / 2)); aE.textContent = fmt(viewEnd);
@@ -121,20 +129,64 @@ function drawReport(detail, record, saved, onChange) {
     zoomBtn('Whole', dur);
     zoomBtn('5 min', 300);
     const minute = zoomBtn('1 min', 60);
-    const prevB = document.createElement('button'); prevB.textContent = '◀'; prevB.addEventListener('click', () => { cursor = Math.max(0, cursor - 1); update(); }); tools.appendChild(prevB);
-    const nextB = document.createElement('button'); nextB.textContent = '▶'; nextB.addEventListener('click', () => { cursor = Math.min(dur - 1, cursor + 1); update(); }); tools.appendChild(nextB);
+    function step(delta) {
+      cursor = Math.round(cursor) + delta;
+      update();
+    }
+    for (const delta of [-1, 1]) {
+      const button = document.createElement('button');
+      button.textContent = delta < 0 ? '← 1 s' : '1 s →';
+      button.addEventListener('click', () => step(delta));
+      tools.appendChild(button);
+    }
     tools.appendChild(out); el.appendChild(tools); el.appendChild(plot);
     plot.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); cursor = Math.min(dur - 1, cursor + 1); update(); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); cursor = Math.max(0, cursor - 1); update(); }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        step(e.key === 'ArrowRight' ? 1 : -1);
+      }
     });
-    canvases.forEach(cv => cv.addEventListener('click', e => {
-      const rect = cv.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width;
-      cursor = Math.min(viewEnd - 1, Math.floor(viewStart + x * (viewEnd - viewStart)));
-      plot.focus({preventScroll:true});
+    // Anchor the scrubber on screen while all lanes move together. Persist
+    // once per gesture so dragging never floods the browser history API.
+    let drag = null;
+    plot.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0 || !canvases.includes(e.target)) return;
+      const rect = e.target.getBoundingClientRect();
+      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, rect, start:viewStart,
+        width:viewEnd-viewStart, second:cursor, moved:false};
+      e.target.setPointerCapture(e.pointerId);
+    });
+    function pan(e) {
+      if (drag?.id !== e.pointerId) return;
+      const dx = drag.x - e.clientX;
+      if (!drag.moved && Math.abs(dx) < 6) return;
+      drag.moved = true;
+      const offset = Math.round(dx * drag.width / drag.rect.width);
+      const start = Math.max(0, Math.min(dur - drag.width, drag.start + offset));
+      if (start === viewStart) return;
+      viewStart = start;
+      viewEnd = start + drag.width;
+      cursor = drag.second + start - drag.start;
+      update(false);
+    }
+    plot.addEventListener('pointermove', pan);
+    function finish(e) {
+      if (drag?.id !== e.pointerId) return;
+      if (e.type === 'pointerup') pan(e);
+      const gesture = drag;
+      drag = null;
+      if (!gesture.moved) {
+        if (e.type !== 'pointerup' || Math.abs(e.clientY - gesture.y) >= 6) return;
+        const x = (e.clientX - gesture.rect.left) / gesture.rect.width;
+        cursor = Math.max(viewStart, Math.min(viewEnd - 1, Math.round(viewStart + x * gesture.width)));
+        plot.focus({preventScroll:true});
+      }
       update();
-    }));
+    }
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      plot.addEventListener(type, finish);
+    }
     const sorted = [...secMap.entries()].sort((a,b) =>
       b[1][1]-a[1][1] || b[1][2]-a[1][2] || b[1][3]-a[1][3]);
     cursor ??= sorted[0]?.[0] ?? skip;

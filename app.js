@@ -210,7 +210,7 @@ function initHealth(root, api) {
     } else if (navigating) {
       const idx = filtered.findIndex(r => r.path === previous?.path &&
         (r.d?.size ?? r.p?.bytes) === previous?.size);
-      const row = $('list').querySelector(`[data-idx="${idx}"]`) || $('list').firstElementChild;
+      const row = $('list').querySelector('[data-idx="' + idx + '"]') || $('list').firstElementChild;
       row?.focus({preventScroll:true});
       row?.scrollIntoView({block:'nearest'});
     }
@@ -315,7 +315,7 @@ function initHealth(root, api) {
     }
     Promise.all(promises).then(function(texts) {
       if (generation !== archiveGen) return;
-      source = `local-${Date.now()}`;
+      source = 'local-' + Date.now();
       var allDecode = [], allTransport = [], totalMalformed = 0;
       for (var j = 0; j < texts.length; j++) {
         var parsed = parseJsonLines(texts[j]);
