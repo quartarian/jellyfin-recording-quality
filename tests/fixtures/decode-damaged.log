@@ -1,0 +1,977 @@
+[info] Input #0, mpegts, from 'damaged.ts':
+[info]   Duration: 00:03:01.46, start: 1.400000, bitrate: 2645 kb/s
+[info]   Program 1 
+[info]     Metadata:
+[info]       service_name    : Service01
+[info]       service_provider: FFmpeg
+[info]   Stream #0:0[0x100]: Video: mpeg2video (Main) ([2][0][0][0] / 0x0002), yuv420p(tv, top first), 720x480 [SAR 32:27 DAR 16:9], 29.97 fps, 29.97 tbr, 90k tbn
+[info]       Side data:
+[info]         cpb: bitrate max/min/avg: 4711200/0/0 buffer size: 1818624 vbv_delay: N/A
+[info]   Stream #0:1[0x101](eng): Audio: ac3 (AC-3 / 0x332D4341), 48000 Hz, stereo, fltp, 192 kb/s
+[info] Stream mapping:
+[info]   Stream #0:0 (mpeg2video) -> select:default
+[info]   Stream #0:1 (ac3) -> anullsink:default
+[info]   setpts:default -> Stream #0:0 (wrapped_avframe)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] config in time_base: 1/90000, frame_rate: 30000/1001
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] config out time_base: 0/0, frame_rate: 0/0
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:   0 pts:  82545 pts_time:0.917167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:3DCD7780 plane_checksum:[EA9B3256 9E7AD388 074A7193] mean:[72 127 126] stdev:[63.1 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - GOP timecode: 08:41:31;01
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[info] Output #0, null, to 'pipe:':
+[info]   Metadata:
+[info]     encoder         : Lavf61.7.100
+[info]   Stream #0:0: Video: wrapped_avframe, yuv420p(tv, top coded first (swapped)), 720x480 [SAR 32:27 DAR 16:9], q=2-31, 200 kb/s, 90k tbn
+[info]       Metadata:
+[info]         encoder         : Lavc61.19.101 wrapped_avframe
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:   1 pts: 172635 pts_time:1.918167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:97E52FBC plane_checksum:[1AD916DD 8C56BC70 79EF5C60] mean:[75 126 126] stdev:[63.6 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:   2 pts: 262725 pts_time:2.919167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:D67A78C8 plane_checksum:[DDC6D0DF 20BA77EC ADFA2FEE] mean:[82 126 126] stdev:[61.6 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:   3 pts: 352815 pts_time:3.920167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:2E9BE14C plane_checksum:[824896F1 899A671F 063AE32D] mean:[81 126 126] stdev:[61.0 1.0 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:   4 pts: 442905 pts_time:4.921167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:59B450B2 plane_checksum:[3EB8C6D5 6E817917 260B10B7] mean:[81 126 126] stdev:[61.6 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:   5 pts: 532995 pts_time:5.922167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:A387CF5C plane_checksum:[C204020F 87AE87A7 55A545A6] mean:[75 126 126] stdev:[59.0 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:   6 pts: 623085 pts_time:6.923167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:39278E37 plane_checksum:[B7822F13 B8FD6A08 AC02F50D] mean:[76 126 126] stdev:[58.4 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:   7 pts: 713175 pts_time:7.924167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:EA21E657 plane_checksum:[485676CB BE29DAC8 B3AE94B5] mean:[75 127 126] stdev:[61.9 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:   8 pts: 803265 pts_time:8.925167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:4C3F26B8 plane_checksum:[6E9AC460 998DD4F4 A9418D46] mean:[77 127 126] stdev:[65.2 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:   9 pts: 893355 pts_time:9.926167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:3C98DAC3 plane_checksum:[4EEBBE96 5946BA30 F40061EE] mean:[76 126 126] stdev:[64.7 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  10 pts: 983445 pts_time:10.927167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:5F8FC83A plane_checksum:[B7B6BFFF 9B33B53F 74B352ED] mean:[76 126 126] stdev:[64.7 1.0 1.2]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  11 pts:1073535 pts_time:11.928167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:C6F0C3AB plane_checksum:[ABFAC66A 754781F7 51397B3B] mean:[74 126 126] stdev:[58.2 0.9 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  12 pts:1163625 pts_time:12.929167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:C3847E79 plane_checksum:[73EEE784 224F78A7 DD861E3F] mean:[75 126 126] stdev:[58.9 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  13 pts:1253715 pts_time:13.930167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:2ADFE5B5 plane_checksum:[EB25780C 652869B7 BBE503F2] mean:[80 126 126] stdev:[62.6 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  14 pts:1343805 pts_time:14.931167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:7BEFB0E9 plane_checksum:[783E0194 D7FE7964 FA1135F1] mean:[78 126 126] stdev:[59.6 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  15 pts:1433895 pts_time:15.932167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:2D437095 plane_checksum:[BAEA4A83 9D06C27F 72F16384] mean:[72 126 126] stdev:[59.2 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  16 pts:1523985 pts_time:16.933167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:0F7371E2 plane_checksum:[E7C93735 7E58CD5B 0BD86D43] mean:[71 126 126] stdev:[57.6 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  17 pts:1614075 pts_time:17.934167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:C0AAFA63 plane_checksum:[E5D1A2CA 72B2D2B6 695784D4] mean:[70 127 126] stdev:[61.6 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  18 pts:1704165 pts_time:18.935167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:CFF4794B plane_checksum:[FE0627B5 CDCFCF29 1325825E] mean:[66 126 126] stdev:[58.9 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  19 pts:1794255 pts_time:19.936167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:F188F167 plane_checksum:[1F1285CA 29676342 301A085B] mean:[86 126 126] stdev:[53.9 1.0 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  20 pts:1884345 pts_time:20.937167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:4C6D3CA4 plane_checksum:[01097691 7C489398 DE30326C] mean:[90 126 126] stdev:[55.4 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  21 pts:1974435 pts_time:21.938167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:8766E923 plane_checksum:[CC3C29B5 04D4FC30 4122C32F] mean:[66 127 126] stdev:[63.3 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  22 pts:2064525 pts_time:22.939167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:2E26F726 plane_checksum:[90B60763 417610D0 AA22DEF3] mean:[39 127 127] stdev:[42.0 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  23 pts:2154615 pts_time:23.940167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:D2FD58F3 plane_checksum:[4992909B 454A0CA4 0A8BBBA5] mean:[37 127 126] stdev:[38.1 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  24 pts:2244705 pts_time:24.941167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:58B6083D plane_checksum:[E1CF9D32 F4A3C837 66CDA2B6] mean:[85 126 126] stdev:[48.0 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  25 pts:2334795 pts_time:25.942167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:3778110C plane_checksum:[B2AEC90E 797FB5F1 C73791EF] mean:[84 126 126] stdev:[45.0 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  26 pts:2424885 pts_time:26.943167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:D16A9E51 plane_checksum:[6646D29A B5AD09BA A4A8C1EE] mean:[57 127 126] stdev:[42.8 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  27 pts:2514975 pts_time:27.944167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:1F7E4D68 plane_checksum:[1C80E974 9781CBFE 5C1E97D8] mean:[54 126 126] stdev:[37.8 0.9 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  28 pts:2605065 pts_time:28.945167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:4A3F1640 plane_checksum:[555AF796 54A7B457 3A246A35] mean:[57 126 126] stdev:[39.1 0.9 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  29 pts:2695155 pts_time:29.946167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:B813C7D7 plane_checksum:[E89CD98D B6C7AAF2 730D4349] mean:[56 126 126] stdev:[38.5 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  30 pts:2785245 pts_time:30.947167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:1DA1BE83 plane_checksum:[D01D9D2E 0DBC9E18 D09B832E] mean:[85 126 126] stdev:[38.9 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  31 pts:2875335 pts_time:31.948167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:9EE1DB6E plane_checksum:[BAA01836 DBC8804F D82742E9] mean:[86 126 126] stdev:[37.7 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  32 pts:2965425 pts_time:32.949167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:3A384D4F plane_checksum:[0B9BC783 BE4CD62D 52BCAF81] mean:[60 127 126] stdev:[41.3 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  33 pts:3055515 pts_time:33.950167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:09B9213D plane_checksum:[B82FC1FF 4F2AC806 4D66971A] mean:[61 126 126] stdev:[44.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  34 pts:3145605 pts_time:34.951167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:E7A95ED1 plane_checksum:[50306951 A18E8ED7 A0B8669A] mean:[87 126 126] stdev:[38.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  35 pts:3235695 pts_time:35.952167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:A43CFF30 plane_checksum:[4A175127 5B2872DA 58D73B2F] mean:[90 126 126] stdev:[37.8 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  36 pts:3325785 pts_time:36.953167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:4C863572 plane_checksum:[77B1808C 1B78902D 40C124AA] mean:[62 126 126] stdev:[41.6 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  37 pts:3415875 pts_time:37.954167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:779840E3 plane_checksum:[8250BD22 DE9A7C92 1B910720] mean:[61 126 126] stdev:[40.5 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  38 pts:3505965 pts_time:38.955167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:9152CDAA plane_checksum:[377F32A5 0E0C866A 4797149B] mean:[61 126 126] stdev:[40.2 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  39 pts:3596055 pts_time:39.956167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:F682753C plane_checksum:[4D083BF4 6C66BA5B 3EBF7EDE] mean:[66 126 126] stdev:[42.1 0.9 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  40 pts:3686145 pts_time:40.957167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:909162F4 plane_checksum:[46DF3AF5 9089ADBA 7A7D7A36] mean:[96 126 126] stdev:[48.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  41 pts:3776235 pts_time:41.958167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:6E5A3132 plane_checksum:[46882770 40ABA0B9 2E6A68FA] mean:[99 126 126] stdev:[47.4 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  42 pts:3866325 pts_time:42.959167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:E10862C7 plane_checksum:[CD7AD290 0C0FE9CE A801A64B] mean:[74 127 126] stdev:[48.4 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  43 pts:3956415 pts_time:43.960167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:EC45D059 plane_checksum:[F605A8CE C5FDA270 BB49850C] mean:[103 126 126] stdev:[47.2 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  44 pts:4046505 pts_time:44.961167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:0FBABBDE plane_checksum:[FB51F039 5B6087A0 641E43F6] mean:[106 126 126] stdev:[48.6 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  45 pts:4136595 pts_time:45.962167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:E7CD09D0 plane_checksum:[20820FA6 953E9373 93F266A8] mean:[103 126 126] stdev:[47.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  46 pts:4226685 pts_time:46.963167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:11824E45 plane_checksum:[FA8C173C 6FB9B6DE 0DE9801C] mean:[75 126 126] stdev:[48.7 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  47 pts:4316775 pts_time:47.964167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:DBDAB9F7 plane_checksum:[E346D309 F7A88CDD 6B8F5A02] mean:[104 126 126] stdev:[48.9 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  48 pts:4406865 pts_time:48.965167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:9B530814 plane_checksum:[1200FFE9 228F96DC CDFE7131] mean:[99 126 126] stdev:[48.1 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  49 pts:4496955 pts_time:49.966167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:F0A2DF09 plane_checksum:[BAF7EF78 297491AD CDDF5DD5] mean:[100 126 126] stdev:[50.6 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  50 pts:4587045 pts_time:50.967167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:1963FC5C plane_checksum:[D6CEB999 C581AF7A 7DD6933A] mean:[98 126 126] stdev:[49.3 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  51 pts:4677135 pts_time:51.968167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:2C2F0723 plane_checksum:[3DAAB57E DEEDC181 44BB9006] mean:[94 126 126] stdev:[50.3 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  52 pts:4767225 pts_time:52.969167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:95E71C91 plane_checksum:[AD53E07D 6514B80D DFB183E9] mean:[89 126 126] stdev:[50.3 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  53 pts:4857315 pts_time:53.970167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:B6B124A6 plane_checksum:[B42FDAD7 3B8DBB1F 3CEC8E92] mean:[90 126 126] stdev:[51.4 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  54 pts:4947405 pts_time:54.971167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:B7CE96BF plane_checksum:[41DB680C 2380ABA0 E79C8304] mean:[92 126 126] stdev:[52.3 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  55 pts:5037495 pts_time:55.972167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:DCA75E57 plane_checksum:[A2A56F09 408C9849 143C56F6] mean:[90 126 126] stdev:[51.5 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  56 pts:5127585 pts_time:56.973167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:43DD0C91 plane_checksum:[8845EDE5 B61AA4DE 094E79B0] mean:[89 126 126] stdev:[50.8 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  57 pts:5217675 pts_time:57.974167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:434D67C5 plane_checksum:[A4102C95 0465B22A B50D88F7] mean:[89 126 126] stdev:[51.1 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  58 pts:5307765 pts_time:58.975167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:3FF5E3BA plane_checksum:[4F1B7898 EFD6D1C8 34D2994B] mean:[89 127 126] stdev:[51.3 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  59 pts:5397855 pts_time:59.976167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:E4477460 plane_checksum:[DB471D52 9DD2C662 263C909D] mean:[90 126 126] stdev:[52.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  60 pts:5487945 pts_time:60.977167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:AFA0D14C plane_checksum:[4A7E5268 7855DBAD 6C20A328] mean:[88 127 126] stdev:[50.7 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[mpegts @ 0x57925bbc7b00] [warning] changing packet size to 204
+[mpegts @ 0x57925bbc7b00] [warning] changing packet size to 188
+[mpegts @ 0x57925bbc7b00] [warning] Packet corrupt (stream = 0, dts = 5667999).
+[in#0/mpegts @ 0x57925bbc79c0] [warning] corrupt input packet in stream 0
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 18 15
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 28 16
+[mpeg2video @ 0x57925bbf9440] [error] ac-tex damaged at 10 17
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 7 18
+[mpeg2video @ 0x57925bbf9440] [error] ac-tex damaged at 20 19
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 19 20
+[mpeg2video @ 0x57925bbf9440] [error] ac-tex damaged at 44 21
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 14 22
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 16 23
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 17 24
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 17 25
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 9 26
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 23 27
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 44 28
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 6 29
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 37 12
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 26 13
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 35 14
+[mpeg2video @ 0x57925bbf9440] [error] Warning MVs not available
+[mpeg2video @ 0x57925bbf9440] [info] concealing 810 DC, 810 AC, 810 MV errors in P frame
+[vist#0:0/mpeg2video @ 0x57925bd89840] [dec:mpeg2video @ 0x57925bbedf40] [warning] corrupt decoded frame
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  61 pts:5578035 pts_time:61.978167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:ED33E9E3 plane_checksum:[EFC17C37 6EC0C86E D638A52F] mean:[86 126 126] stdev:[51.0 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[mpegts @ 0x57925bbc7b00] [warning] changing packet size to 204
+[mpegts @ 0x57925bbc7b00] [warning] changing packet size to 192
+[mpegts @ 0x57925bbc7b00] [warning] changing packet size to 188
+[mpegts @ 0x57925bbc7b00] [warning] Packet corrupt (stream = 0, dts = 5776107).
+[in#0/mpegts @ 0x57925bbc79c0] [warning] corrupt input packet in stream 0
+[mpeg2video @ 0x57925bbf9440] [error] slice mismatch
+[mpeg2video @ 0x57925bbf9440] [error] Warning MVs not available
+[mpeg2video @ 0x57925bbf9440] [info] concealing 1080 DC, 1080 AC, 1080 MV errors in P frame
+[vist#0:0/mpeg2video @ 0x57925bd89840] [dec:mpeg2video @ 0x57925bbedf40] [warning] corrupt decoded frame
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  62 pts:5668125 pts_time:62.979167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:9C1199E0 plane_checksum:[911B3902 BFBEC5FC 2FD59AD3] mean:[86 126 126] stdev:[51.8 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  63 pts:5758215 pts_time:63.980167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:A77F1E23 plane_checksum:[52E33571 22DA9E0F FFB14A94] mean:[83 126 126] stdev:[50.0 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  64 pts:5848305 pts_time:64.981167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:147E4AAF plane_checksum:[3DD04648 AD41A481 ADA65FD7] mean:[78 126 126] stdev:[47.5 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  65 pts:5938395 pts_time:65.982167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:CD607953 plane_checksum:[2BAE4C87 D50CB2BD 094C7A00] mean:[78 126 126] stdev:[47.6 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  66 pts:6028485 pts_time:66.983167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:5928751B plane_checksum:[9961291E 9DE3BD79 03FF8E75] mean:[79 126 126] stdev:[48.3 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  67 pts:6118575 pts_time:67.984167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:EACD834C plane_checksum:[1595BB30 886C91BD E1773650] mean:[77 126 126] stdev:[48.1 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  68 pts:6208665 pts_time:68.985167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:5CF6E1FE plane_checksum:[59BBE05A 87479B25 3E5A6670] mean:[88 126 126] stdev:[49.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  69 pts:6298755 pts_time:69.986167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:81AF448B plane_checksum:[933C695D 11408EB5 B7C34C6A] mean:[87 126 126] stdev:[47.3 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  70 pts:6388845 pts_time:70.987167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:83A4F486 plane_checksum:[7A47F06F C3A29910 059C6AF8] mean:[84 126 126] stdev:[46.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  71 pts:6478935 pts_time:71.988167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:36A08D0D plane_checksum:[2A76A997 A6F38D2B F263563C] mean:[87 126 126] stdev:[48.1 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  72 pts:6569025 pts_time:72.989167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:64260B92 plane_checksum:[2E3326FE FB139323 776D5162] mean:[89 126 126] stdev:[49.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  73 pts:6659115 pts_time:73.990167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:BD09BB16 plane_checksum:[A9B3C328 AC4C9C28 F9D75BB7] mean:[85 126 126] stdev:[47.4 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  74 pts:6749205 pts_time:74.991167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:64E4A0D6 plane_checksum:[EA48D6A6 58A388A9 E7C94178] mean:[86 126 126] stdev:[48.4 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  75 pts:6839295 pts_time:75.992167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:49FC09DD plane_checksum:[C3E53600 25548817 32234BB7] mean:[89 126 126] stdev:[51.0 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  76 pts:6929385 pts_time:76.993167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:2EFF0ACD plane_checksum:[EAF80FEF FF5D9AB6 BC056019] mean:[88 126 126] stdev:[50.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  77 pts:7019475 pts_time:77.994167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:8F417B52 plane_checksum:[A6E375B2 71D697AC F6616DE5] mean:[86 126 126] stdev:[48.9 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  78 pts:7109565 pts_time:78.995167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:17C17848 plane_checksum:[9CDC880E ABAC94FC 21F25B2F] mean:[86 126 126] stdev:[47.5 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  79 pts:7199655 pts_time:79.996167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:D8961623 plane_checksum:[1B222F03 5EA19170 CD4855A1] mean:[90 126 126] stdev:[49.4 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  80 pts:7289745 pts_time:80.997167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:E4131618 plane_checksum:[7152F8F8 E8AFA52A 86EB77D8] mean:[89 126 126] stdev:[49.1 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  81 pts:7379835 pts_time:81.998167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:7F14BBE8 plane_checksum:[688DA541 4A21A5E3 4A3A70B5] mean:[92 126 126] stdev:[52.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  82 pts:7469925 pts_time:82.999167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:80663FC0 plane_checksum:[64193F71 73C59C06 F098643A] mean:[88 126 126] stdev:[48.7 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  83 pts:7560015 pts_time:84.000167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:091D5B8C plane_checksum:[F2FFC9AE DCF26C21 685925AE] mean:[91 126 126] stdev:[51.0 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  84 pts:7650105 pts_time:85.001167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:9AF4C1C3 plane_checksum:[318AAED2 68A09ED9 EB617409] mean:[89 126 126] stdev:[50.1 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  85 pts:7740195 pts_time:86.002167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:9CF5297C plane_checksum:[E2644910 D48694FF B9F74B5E] mean:[87 126 126] stdev:[48.4 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  86 pts:7830285 pts_time:87.003167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:7BFF1B69 plane_checksum:[127EF40B 8436A508 61A98238] mean:[88 126 126] stdev:[49.7 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  87 pts:7920375 pts_time:88.004167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:B578A128 plane_checksum:[0922D153 50EF82B7 CD844D0F] mean:[87 126 126] stdev:[49.9 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  88 pts:8010465 pts_time:89.005167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:C8830156 plane_checksum:[347031DE 4E398854 F0844715] mean:[87 126 126] stdev:[50.1 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  89 pts:8100555 pts_time:90.006167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:85939007 plane_checksum:[502C9C1B EE378C20 F2EC67BD] mean:[87 126 126] stdev:[49.8 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  90 pts:8190645 pts_time:91.007167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:8D0C5FF1 plane_checksum:[AD126A0A A6F09019 605865BF] mean:[87 126 126] stdev:[50.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  91 pts:8280735 pts_time:92.008167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:CDD5E6B3 plane_checksum:[241F1888 A434847E 495B49AD] mean:[89 126 126] stdev:[51.1 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  92 pts:8370825 pts_time:93.009167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:055E9FFB plane_checksum:[7CD5A271 303C9570 9736680B] mean:[90 126 126] stdev:[51.9 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  93 pts:8460915 pts_time:94.010167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:65E776B9 plane_checksum:[4F7E8A46 00BD94B8 13F457AC] mean:[88 126 126] stdev:[50.9 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  94 pts:8551005 pts_time:95.011167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:DA53D224 plane_checksum:[294C036E 50448045 EE644E71] mean:[87 126 126] stdev:[50.2 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  95 pts:8641095 pts_time:96.012167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:65538B82 plane_checksum:[FC63E217 18087066 938638F6] mean:[87 126 126] stdev:[50.1 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  96 pts:8731185 pts_time:97.013167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:407FEFED plane_checksum:[7AE419E7 136D846F 0A715197] mean:[87 126 126] stdev:[50.5 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  97 pts:8821275 pts_time:98.014167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:BF73A204 plane_checksum:[99FDC635 C9F98B28 FEDB5098] mean:[86 126 126] stdev:[49.9 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  98 pts:8911365 pts_time:99.015167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:1B3751EA plane_checksum:[08B068E2 F05A897E CA595F7B] mean:[86 126 126] stdev:[49.7 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n:  99 pts:9001455 pts_time:100.016167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:508ABCA9 plane_checksum:[E01015F2 BA077628 5F14308F] mean:[87 126 126] stdev:[50.7 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 100 pts:9091545 pts_time:101.017167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:F489D40E plane_checksum:[B02BF78E CC918A63 96BC520E] mean:[88 126 126] stdev:[51.4 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 101 pts:9181635 pts_time:102.018167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:1665A764 plane_checksum:[A226ED76 50217F63 73ED3A7C] mean:[86 126 126] stdev:[50.0 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 102 pts:9271725 pts_time:103.019167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:3F5898B8 plane_checksum:[0B829CD5 46FE95F0 93CE65E4] mean:[85 126 126] stdev:[49.4 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 103 pts:9361815 pts_time:104.020167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:B3E8CEFC plane_checksum:[0922086A 9D317D66 9952492C] mean:[86 126 126] stdev:[49.4 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 104 pts:9451905 pts_time:105.021167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:13982064 plane_checksum:[F7D6375E A50D9348 411355AF] mean:[87 126 126] stdev:[50.3 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[mpegts @ 0x57925bbc7b00] [warning] changing packet size to 192
+[mpegts @ 0x57925bbc7b00] [warning] changing packet size to 188
+[mpegts @ 0x57925bbc7b00] [warning] Packet corrupt (stream = 0, dts = 9686013).
+[in#0/mpegts @ 0x57925bbc79c0] [warning] corrupt input packet in stream 0
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 105 pts:9541995 pts_time:106.022167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:9DC8305D plane_checksum:[0AAC44DA 8DBC8EC5 D41A5CAF] mean:[86 126 126] stdev:[49.6 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[mpeg2video @ 0x57925bbf9440] [error] Invalid mb type in P-frame at 33 28
+[mpeg2video @ 0x57925bbf9440] [error] 00 motion_type at 25 29
+[mpeg2video @ 0x57925bbf9440] [error] Warning MVs not available
+[mpeg2video @ 0x57925bbf9440] [info] concealing 90 DC, 90 AC, 90 MV errors in P frame
+[vist#0:0/mpeg2video @ 0x57925bd89840] [dec:mpeg2video @ 0x57925bbedf40] [warning] corrupt decoded frame
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 106 pts:9632085 pts_time:107.023167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:DFCE8D24 plane_checksum:[0B5FA6C1 FA848DA8 443058AC] mean:[85 126 126] stdev:[49.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 107 pts:9722175 pts_time:108.024167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:6D2562D2 plane_checksum:[6966B951 B24D7339 8EB13639] mean:[86 126 126] stdev:[49.5 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 108 pts:9812265 pts_time:109.025167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:0E9765F1 plane_checksum:[7B37892B 3365899C 00B3531B] mean:[87 126 126] stdev:[50.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 109 pts:9902355 pts_time:110.026167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:F0D2F9D0 plane_checksum:[486934CE CA6F7CD2 0B164830] mean:[86 126 126] stdev:[49.4 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 110 pts:9992445 pts_time:111.027167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:118780E9 plane_checksum:[F985BD32 DC787BEB 454C47BD] mean:[85 126 126] stdev:[49.2 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 111 pts:10082535 pts_time:112.028167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:AC1ADDF3 plane_checksum:[EC8BC9D5 1D8E9A9B 87ED7974] mean:[86 126 126] stdev:[49.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 112 pts:10172625 pts_time:113.029167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:F03FDE74 plane_checksum:[AD5BD9A0 DFE8954D 55106F78] mean:[86 126 126] stdev:[49.6 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 113 pts:10262715 pts_time:114.030167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:3C954724 plane_checksum:[345D87AE BD3D800B 24493F5C] mean:[85 126 126] stdev:[48.9 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 114 pts:10352805 pts_time:115.031167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:4E219096 plane_checksum:[E5DAC10E CFA688E6 0C7E4693] mean:[84 126 126] stdev:[48.9 0.8 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 115 pts:10442895 pts_time:116.032167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:DB174579 plane_checksum:[71B5B02D 0384744F 624F20EE] mean:[84 126 126] stdev:[48.6 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 116 pts:10532985 pts_time:117.033167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:6C6117CD plane_checksum:[C7986924 D2C3733C 25463B5E] mean:[87 126 126] stdev:[50.7 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 117 pts:10623075 pts_time:118.034167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:DDE385F9 plane_checksum:[AA9EB2B0 77A78328 B0745012] mean:[86 126 126] stdev:[49.7 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 118 pts:10713165 pts_time:119.035167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:C69C90EE plane_checksum:[2C9A9851 390E91FA E5E86694] mean:[86 126 126] stdev:[49.7 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 119 pts:10803255 pts_time:120.036167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:24839E8F plane_checksum:[06E4AC1D 5B4C8C19 E9DD664A] mean:[85 126 126] stdev:[49.3 0.9 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 120 pts:10893345 pts_time:121.037167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:E1139EDC plane_checksum:[DDDA855C F055A270 AE1F7701] mean:[87 126 126] stdev:[49.8 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 121 pts:10983435 pts_time:122.038167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:297FCC0B plane_checksum:[62A8D4C3 548E9069 D27766D0] mean:[87 126 126] stdev:[49.7 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 122 pts:11073525 pts_time:123.039167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:12590339 plane_checksum:[EEBECAF8 631EABBA 7F3D8C69] mean:[89 126 126] stdev:[50.5 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 123 pts:11163615 pts_time:124.040167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:2D505DB3 plane_checksum:[D9245F15 23569BED 20A762A2] mean:[90 126 126] stdev:[51.1 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 124 pts:11253705 pts_time:125.041167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:F04044FF plane_checksum:[47BD35B1 AA569F32 4744700D] mean:[93 126 126] stdev:[52.3 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 125 pts:11343795 pts_time:126.042167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:4B5C583C plane_checksum:[276D3B7F 9C58A2FA 4A3A79B4] mean:[90 126 126] stdev:[51.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 126 pts:11433885 pts_time:127.043167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:A41D72BA plane_checksum:[582250C4 4129A573 DEA07C74] mean:[90 126 126] stdev:[49.9 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 127 pts:11523975 pts_time:128.044167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:E17E654F plane_checksum:[DB23388F 859BA7B9 5B3684F8] mean:[87 126 126] stdev:[47.5 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 128 pts:11614065 pts_time:129.045167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:C11CC945 plane_checksum:[B52A9990 DD8EACF6 154782B0] mean:[90 126 126] stdev:[49.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 129 pts:11704155 pts_time:130.046167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:7D3DC43C plane_checksum:[7252A0BB 24F7A2FA CFC48078] mean:[91 126 126] stdev:[50.4 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 130 pts:11794245 pts_time:131.047167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:2CE7885D plane_checksum:[C292545E DE38A878 70278B78] mean:[88 126 126] stdev:[48.1 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 131 pts:11884335 pts_time:132.048167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:6CD13D9B plane_checksum:[7E9F3F9C 1B259338 F6A26AB8] mean:[93 126 126] stdev:[50.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 132 pts:11974425 pts_time:133.049167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:003407A8 plane_checksum:[208FC964 8280B1F1 98ED8C35] mean:[92 126 126] stdev:[49.2 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 133 pts:12064515 pts_time:134.050167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:97E97256 plane_checksum:[583F5998 0041A2B9 26F675F6] mean:[94 126 126] stdev:[50.1 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 134 pts:12154605 pts_time:135.051167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:365A28FE plane_checksum:[05EDF52E A801A879 D1348B39] mean:[94 126 126] stdev:[50.5 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 135 pts:12244695 pts_time:136.052167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:EA03630F plane_checksum:[0BA15296 8F3C9E31 378E7239] mean:[91 126 126] stdev:[50.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 136 pts:12334785 pts_time:137.053167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:EFACDF5E plane_checksum:[CC83C5F2 A45AA6AE 8C2772AF] mean:[92 126 126] stdev:[50.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 137 pts:12424875 pts_time:138.054167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:C7802C86 plane_checksum:[B8843849 81E198F8 99B45B36] mean:[91 126 126] stdev:[50.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 138 pts:12514965 pts_time:139.055167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:A80063C3 plane_checksum:[D202200D AE49BB31 5C958876] mean:[93 126 126] stdev:[50.7 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 139 pts:12605055 pts_time:140.056167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:B98E3317 plane_checksum:[7BE907B2 D37FB5E0 06377576] mean:[87 126 126] stdev:[50.8 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 140 pts:12695145 pts_time:141.057167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:A4A3EC33 plane_checksum:[0F8297FE 5204C1B0 8D309276] mean:[84 126 126] stdev:[50.0 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 141 pts:12785235 pts_time:142.058167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:1C2640DE plane_checksum:[5DD237C3 AEC5A268 A02966A4] mean:[83 126 126] stdev:[49.3 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 142 pts:12875325 pts_time:143.059167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:3847ABB8 plane_checksum:[9D919358 836AA730 975C7121] mean:[87 126 126] stdev:[51.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 143 pts:12965415 pts_time:144.060167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:D4D73509 plane_checksum:[EDC8ACDD 31CD723F 657F15DE] mean:[85 126 126] stdev:[50.3 0.9 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 144 pts:13055505 pts_time:145.061167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:B7929B66 plane_checksum:[29E876FB 6796B024 E0247438] mean:[83 126 126] stdev:[50.1 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 145 pts:13145595 pts_time:146.062167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:32ECC0BB plane_checksum:[1D8EA722 63E9A270 02B1771A] mean:[83 126 126] stdev:[50.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 146 pts:13235685 pts_time:147.063167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:9EC06128 plane_checksum:[E4544A2C 87AFA574 81C97179] mean:[84 126 126] stdev:[50.3 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 147 pts:13325775 pts_time:148.064167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:AEFA7E37 plane_checksum:[87A764BA EA82A83B 75EF7133] mean:[84 126 126] stdev:[50.5 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 148 pts:13415865 pts_time:149.065167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:2A285B36 plane_checksum:[01D6194A 5FC2B628 F3078BB5] mean:[82 126 126] stdev:[49.6 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 149 pts:13505955 pts_time:150.066167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:24F85058 plane_checksum:[B3AD0B1B 11B0B638 8EEF8EF6] mean:[87 126 126] stdev:[53.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 150 pts:13596045 pts_time:151.067167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:4A3140B8 plane_checksum:[48130591 4A57B0AA C31C8A6E] mean:[91 126 126] stdev:[54.4 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 151 pts:13686135 pts_time:152.068167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:C391C704 plane_checksum:[B34E8F1F E32AAC69 92698B6D] mean:[95 126 126] stdev:[54.6 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 152 pts:13776225 pts_time:153.069167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:F4E9B551 plane_checksum:[8F499F32 7697A226 DEF573EA] mean:[90 126 126] stdev:[51.9 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 153 pts:13866315 pts_time:154.070167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:28D82F37 plane_checksum:[5D75EC55 2285B45B 1CAB8E69] mean:[88 126 126] stdev:[53.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 154 pts:13956405 pts_time:155.071167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:50E5D08F plane_checksum:[1AE3C930 DB0E9BC6 21C76B8A] mean:[87 126 126] stdev:[52.4 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 155 pts:14046495 pts_time:156.072167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:556B73F3 plane_checksum:[0ABEADE1 EFD489C3 FFB73C40] mean:[88 126 126] stdev:[53.4 0.9 1.0]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 156 pts:14136585 pts_time:157.073167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:E1BFFFE1 plane_checksum:[84ADC691 94B6AEE0 F3068A61] mean:[89 126 126] stdev:[52.7 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 157 pts:14226675 pts_time:158.074167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:E71E0D9E plane_checksum:[31D4BDD5 F885B7F5 11DF97B6] mean:[87 126 126] stdev:[52.0 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 158 pts:14316765 pts_time:159.075167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:C8C3E622 plane_checksum:[883F8AA6 A59BC2F7 C90B9876] mean:[87 126 126] stdev:[52.1 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 159 pts:14406855 pts_time:160.076167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:023DACD8 plane_checksum:[AC9DCD56 E0BC8B39 9066543A] mean:[85 126 126] stdev:[49.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 160 pts:14496945 pts_time:161.077167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:47E55FF6 plane_checksum:[BDEF303A 328FA6B6 22FE88F7] mean:[86 126 126] stdev:[49.3 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 161 pts:14587035 pts_time:162.078167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:ABECE1F0 plane_checksum:[C77FF308 3FB492F2 98D35BE7] mean:[82 126 126] stdev:[47.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 162 pts:14677125 pts_time:163.079167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:43E79569 plane_checksum:[B9A77244 7ED5A5F3 680C7D23] mean:[84 126 126] stdev:[46.9 0.8 0.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 163 pts:14767215 pts_time:164.080167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:2CBE0251 plane_checksum:[7223CDC1 536EB151 BBB48321] mean:[71 126 126] stdev:[41.7 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 164 pts:14857305 pts_time:165.081167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:74AC4B40 plane_checksum:[8F21D117 3851D23A 0362A7D1] mean:[43 127 126] stdev:[25.2 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 165 pts:14947395 pts_time:166.082167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:E5271DA7 plane_checksum:[CA2E9B85 AC73C99F 049DB865] mean:[16 127 127] stdev:[2.7 0.5 0.4]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 166 pts:15037485 pts_time:167.083167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:59F22C68 plane_checksum:[405C19C5 18C7A36A B7036F2A] mean:[39 126 126] stdev:[11.0 0.8 0.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 167 pts:15127575 pts_time:168.084167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:97D26BFB plane_checksum:[45B5581A 441155A8 487ABE2A] mean:[133 126 126] stdev:[54.0 1.0 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 168 pts:15217665 pts_time:169.085167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:54C83344 plane_checksum:[B5382BEE E7D2526F AEBFB4D8] mean:[132 126 126] stdev:[53.9 1.0 1.2]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 169 pts:15307755 pts_time:170.086167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:1 type:I checksum:636E617C plane_checksum:[8E8BCAE8 8A1B93F0 E18F0295] mean:[122 126 126] stdev:[49.3 0.8 1.1]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 9
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 170 pts:15397845 pts_time:171.087167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:0 type:B checksum:2112A03F plane_checksum:[7A8E6143 7E7F53EF 6497EAFE] mean:[47 128 133] stdev:[16.4 7.9 3.6]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 15
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 171 pts:15487935 pts_time:172.088167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:0 type:B checksum:ECB11D47 plane_checksum:[B795E7E6 6D9FCB34 BE3A6A0F] mean:[71 128 136] stdev:[34.6 12.6 5.8]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 15
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 172 pts:15578025 pts_time:173.089167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:0 type:B checksum:F39C855B plane_checksum:[C3603868 708CF8E4 FF285400] mean:[55 130 135] stdev:[30.9 11.7 6.5]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 15
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 173 pts:15668115 pts_time:174.090167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:0 type:B checksum:2DA086B9 plane_checksum:[230C2BE3 27FB27FA 63AF32DC] mean:[101 129 134] stdev:[61.1 13.2 7.6]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 15
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 174 pts:15758205 pts_time:175.091167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:0 type:B checksum:EF927CA7 plane_checksum:[01B46B94 E4C108CE EA220845] mean:[101 129 134] stdev:[61.2 13.3 7.7]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 15
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 175 pts:15848295 pts_time:176.092167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:0 type:B checksum:D8913202 plane_checksum:[FD6FE2D6 0743EAC1 EF4D644D] mean:[59 133 134] stdev:[32.1 12.9 8.7]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 15
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 176 pts:15938385 pts_time:177.093167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:0 type:B checksum:34148700 plane_checksum:[34F2AE04 74F06D80 64376B6D] mean:[70 132 135] stdev:[34.6 13.4 9.5]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 15
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 177 pts:16028475 pts_time:178.094167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:0 type:B checksum:48F32BA6 plane_checksum:[51D6FFE7 F32859C9 F5F2D1D8] mean:[72 127 139] stdev:[39.1 14.6 7.6]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 15
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 178 pts:16118565 pts_time:179.095167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:0 type:B checksum:AAB919DE plane_checksum:[C93C83B2 7DB09202 C8DA041B] mean:[73 127 139] stdev:[39.1 14.5 7.5]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 15
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 179 pts:16208655 pts_time:180.096167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:0 type:B checksum:24DB1AEC plane_checksum:[585C28BC AED04A0A 36B0A817] mean:[97 137 135] stdev:[57.9 12.0 5.9]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 15
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] n: 180 pts:16298745 pts_time:181.097167 duration:   3003 duration_time:0.0333667 fmt:yuv420p cl:left sar:32/27 s:720x480 i:T iskey:0 type:B checksum:56B22C8C plane_checksum:[736FA6E4 17E818BA B50C6CDF] mean:[106 121 130] stdev:[59.3 3.7 4.5]
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - AVPanScan: (24 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - ATSC A53 Part 4 Closed Captions: (60 bytes)
+[Parsed_showinfo_1 @ 0x77e434008c80] [info]   side data - Active format description: value of 10
+[Parsed_showinfo_1 @ 0x77e434008c80] [info] color_range:tv color_space:unknown color_primaries:unknown color_trc:unknown
+[mpeg2video @ 0x57925bbf9440] [error] ac-tex damaged at 0 15
+[mpeg2video @ 0x57925bbf9440] [error] Warning MVs not available
+[mpeg2video @ 0x57925bbf9440] [info] concealing 675 DC, 675 AC, 675 MV errors in P frame
+[vist#0:0/mpeg2video @ 0x57925bd89840] [dec:mpeg2video @ 0x57925bbedf40] [warning] corrupt decoded frame
+[out#0/null @ 0x57925bd89b40] [info] video:78KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+[info] frame=  181 fps=108 q=-0.0 Lsize=N/A time=00:03:00.00 bitrate=N/A speed= 107x    

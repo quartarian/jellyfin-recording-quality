@@ -11,7 +11,7 @@ namespace Jellyfin.Plugin.RecordingHealth;
 /// <summary>Plugin database schema and upgrades.</summary>
 public static class Schema
 {
-    public const int Version = 3;
+    public const int Version = 4;
 
     private const string V1 = """
         CREATE TABLE IF NOT EXISTS recordings(
@@ -95,6 +95,25 @@ public static class Schema
         ) WITHOUT ROWID;
         """;
 
+    // Durable analysis queue: one decode job per library item, newest recordings first.
+    private const string V4 = """
+        CREATE TABLE jobs(
+          job_id INTEGER PRIMARY KEY,
+          item_id TEXT NOT NULL,
+          path TEXT NOT NULL,
+          size INTEGER NOT NULL,
+          kind TEXT NOT NULL CHECK(kind IN ('decode')),
+          priority INTEGER NOT NULL,
+          status TEXT NOT NULL CHECK(status IN ('queued','running','done','failed','cancelled')),
+          attempts INTEGER NOT NULL DEFAULT 0,
+          error TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          UNIQUE(item_id, kind)
+        );
+        CREATE INDEX jobs_by_priority ON jobs(status, priority DESC);
+        """;
+
     /// <summary>Create or upgrade the schema. Safe to call on every open.</summary>
     public static void Ensure(SqliteConnection db)
     {
@@ -104,6 +123,7 @@ public static class Schema
         if (version < 1) Exec(db, V1, tx);
         if (version < 2) Exec(db, V2, tx);
         if (version < 3) Exec(db, V3, tx);
+        if (version < 4) Exec(db, V4, tx);
         Exec(db, "PRAGMA user_version=" + Version.ToString(CultureInfo.InvariantCulture), tx);
         tx.Commit();
         // WAL lets the dashboard read while the collector writes.

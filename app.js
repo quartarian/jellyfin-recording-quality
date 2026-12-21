@@ -94,7 +94,7 @@ function initHealth(root, api) {
     var records = [];
     var keys = Object.keys(map);
     for (i = 0; i < keys.length; i++) {
-      var rec = map[keys[i]];
+      const rec = map[keys[i]]; // const: per-iteration binding for the callbacks below
       rec.grade = !rec.d && rec.c ? 'Not analyzed' : gradeRecord(rec.d);
       rec.issues = hasIssues(rec.d, rec.p) || !!(rec.c && (rec.c.symbol_dips > 0 ||
         (rec.c.min_symbol != null && rec.c.min_symbol < 100)));
@@ -111,6 +111,15 @@ function initHealth(root, api) {
         rec.mediaUrl = '#/details?id=' + itemId + '&serverId=' + encodeURIComponent(api.serverId());
         rec.imageUrl = api.getImageUrl(itemId, {type:'Primary', maxWidth:480, quality:85});
         rec.player = mediaPlayer(itemId);
+        // Jellyfin deletes the file; the plugin's removal handler cancels analysis and drops the report.
+        rec.remove = () => api.ajax({type: 'DELETE', url: api.getUrl('Items/' + itemId)});
+        rec.onDeleted = () => {
+          allRecords = allRecords.filter(r => r !== rec);
+          setText('status', 'Deleted ' + rec.title + '.');
+          history.back();
+        };
+        const bytes = rec.c && rec.c.size || (rec.d && rec.d.size) || (rec.p && rec.p.bytes);
+        if (bytes) rec.sizeLabel = (bytes / 1073741824).toFixed(2) + ' GB';
       }
       records.push(rec);
     }

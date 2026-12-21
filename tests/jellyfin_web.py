@@ -41,7 +41,7 @@ browser_test = '''
                 print('STATUS', page.locator('.rh [data-rh=status]').inner_text(), errors); print(page.evaluate(DEBUG)); raise
             assert 'Reports loaded' in page.locator('.rh [data-rh=status]').inner_text()
             if SHOTS: page.screenshot(path=str(SHOTS / ('list-' + theme + '.png')), full_page=True)
-            rows.first.click()
+            rows.filter(has_text='sample.ts').click()
             page.locator('.rh [data-rh=detail] canvas').first.wait_for()
             if theme == 'dark':
                 # Play from the selected second: intercept the remote-control call to this browser.
@@ -57,6 +57,18 @@ browser_test = '''
                 ticks = (int(minutes) * 60 + int(seconds)) * 10000000
                 assert len(plays) == 1 and 'startPositionTicks=' + str(ticks) in plays[0] and 'itemIds=' + 'a' * 32 in plays[0], plays
                 assert page.locator('.rh .play-row .fieldDescription').inner_text() == ''
+                # Deleting goes through Jellyfin's item delete; the dialog must render in Jellyfin Web.
+                deletes = []
+                page.route('**/Items/' + 'a' * 32, lambda route: (deletes.append(route.request.method), route.fulfill(status=204)))
+                page.locator('.rh .delete-section button').click()
+                page.locator('dialog.rh-dialog').get_by_text('Delete', exact=True).click()
+                page.locator('.rh [data-rh=listView]').wait_for(state='visible')
+                assert deletes == ['DELETE'], deletes
+                page.unroute('**/Items/' + 'a' * 32)
+                page.reload()
+                rows.first.wait_for()
+                rows.filter(has_text='sample.ts').click()
+                page.locator('.rh [data-rh=detail] canvas').first.wait_for()
             if SHOTS: page.screenshot(path=str(SHOTS / ('report-' + theme + '.png')), full_page=True)
             page.go_back()
             page.locator('.rh [data-rh=listView]').wait_for(state='visible')

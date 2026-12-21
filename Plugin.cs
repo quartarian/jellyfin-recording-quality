@@ -82,7 +82,8 @@ public sealed class RecordingHealthController : ControllerBase
             SELECT c.capture_id, c.item_id, c.path, c.size, c.title, c.channel, c.channel_name,
                    c.started_at, c.ended_at, c.status, c.tuner, count(s.t), coalesce(sum(s.state = 0), 0),
                    min(s.strength), min(s.quality), min(s.symbol), coalesce(sum(s.state = 0 AND s.symbol < 100), 0),
-                   t.state, t.tei, t.continuity, t.sync_losses, t.gap_seconds, t.position, t.live
+                   t.state, t.tei, t.continuity, t.sync_losses, t.gap_seconds, t.position, t.live,
+                   (SELECT j.status FROM jobs j WHERE j.item_id = c.item_id AND j.kind = 'decode')
             FROM captures c LEFT JOIN samples s USING(capture_id) LEFT JOIN transport t USING(capture_id)
             GROUP BY c.capture_id ORDER BY c.started_at DESC, c.capture_id DESC
             """;
@@ -109,7 +110,8 @@ public sealed class RecordingHealthController : ControllerBase
                     ["state"] = r.GetString(17), ["tei"] = r.GetInt64(18), ["continuity"] = r.GetInt64(19),
                     ["sync_losses"] = r.GetInt64(20), ["gap_seconds"] = r.GetDouble(21), ["position"] = r.GetDouble(22),
                     ["live"] = r.GetInt64(23) == 1
-                }
+                },
+                ["analysis"] = Value(24)
             });
         }
 

@@ -14,12 +14,14 @@ namespace Jellyfin.Plugin.RecordingHealth;
 /// Follows Jellyfin's DVR and stores one HDHomeRun reading per second for each active recording.
 /// Read-only towards tuners and recordings: it only polls status.json and never opens streams.
 /// </summary>
-internal sealed class DvrMonitor(
+internal sealed partial class DvrMonitor(
     ILiveTvManager liveTv,
     IRecordingsManager recordings,
     ILibraryManager library,
     IServerConfigurationManager config,
     IApplicationPaths paths,
+    MediaBrowser.Controller.Session.ISessionManager sessions,
+    MediaBrowser.Controller.MediaEncoding.IMediaEncoder encoder,
     ILogger<DvrMonitor> logger) : BackgroundService
 {
     private static readonly HttpClient Http = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
@@ -94,6 +96,8 @@ internal sealed class DvrMonitor(
                     _lastLink = now;
                     LinkFinished(now);
                     CatchUp(stoppingToken);
+                    QueueAnalysis(now);
+                    RunAnalysis(stoppingToken);
                 }
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !stoppingToken.IsCancellationRequested)

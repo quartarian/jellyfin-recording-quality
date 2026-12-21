@@ -67,11 +67,12 @@ public sealed class Registration : IPluginServiceRegistrator
     public void RegisterServices(IServiceCollection services, IServerApplicationHost host)
     {
         services.AddHostedService<RemovalListener>();
-        services.AddHostedService<DvrMonitor>();
+        services.AddSingleton<DvrMonitor>();
+        services.AddHostedService(provider => provider.GetRequiredService<DvrMonitor>());
     }
 }
 
-internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths paths,
+internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths paths, DvrMonitor monitor,
     ILogger<RemovalListener> logger) : IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken)
@@ -98,6 +99,8 @@ internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths
         if (item?.Path is not string file || !file.EndsWith(".ts", StringComparison.OrdinalIgnoreCase)) return;
         try
         {
+            // Never keep analyzing a file that left the library.
+            monitor.CancelAnalysis(item.Id.ToString("N"));
             // Reindexing or an inaccessible parent is not evidence of deletion.
             if (File.Exists(file) || !Directory.Exists(Path.GetDirectoryName(file))) return;
             // A post-processor or compression may have replaced the .ts with a converted file.
@@ -107,6 +110,7 @@ internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths
             if (db is null) return;
             using var cmd = db.CreateCommand();
             cmd.CommandText = "DELETE FROM recordings WHERE item_id=$id AND path=$path;" +
+                "DELETE FROM jobs WHERE item_id=$id;" +
                 "DELETE FROM captures WHERE path=$path AND status <> 'recording';";
             cmd.Parameters.AddWithValue("$id", item.Id.ToString("N"));
             cmd.Parameters.AddWithValue("$path", file);

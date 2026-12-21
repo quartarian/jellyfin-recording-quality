@@ -91,7 +91,9 @@ function drawReport(detail, record, saved, onChange) {
     card('Longest Run', num(d.longest_damaged_run_s) != null ? d.longest_damaged_run_s + 's' : '—');
     card('Patched', num(d.patched_pct) != null ? d.patched_pct + '%' : '—');
   } else {
-    card(record.c ? 'Picture' : 'Decode', record.c ? 'Not analyzed yet' : (d ? 'Analysis incomplete or failed' : 'Unavailable'));
+    const analysis = record.c && record.c.analysis;
+    const pending = { queued: 'Analysis queued', running: 'Analyzing now', failed: 'Analysis failed' }[analysis];
+    card(record.c ? 'Picture' : 'Decode', record.c && !d ? (pending || 'Not analyzed yet') : (d ? 'Analysis incomplete or failed' : 'Unavailable'));
     if (record.c) card('Duration', fmt(record.c.seconds));
     else if (p) card('Duration', fmt(p.duration_s));
   }
@@ -127,7 +129,7 @@ function drawReport(detail, record, saved, onChange) {
     const entries = hasDamage ? dm.map(([s, ...values]) => [Math.round(s), ...values])
       .filter(e => e[0] >= skip && e[0] < dur - tail) : [];
     const maxSec = entries.length ? entries[entries.length - 1][0] : 0;
-    const truncated = hasDamage && dm.length >= 3000;
+    const truncated = hasDamage && (d.damage_truncated != null ? !!d.damage_truncated : dm.length >= 3000);
     const end = truncated ? Math.min(maxSec + 1, dur - tail) : dur - tail;
     const hint = document.createElement('p');
     hint.className = 'fieldDescription';
@@ -442,4 +444,72 @@ function drawReport(detail, record, saved, onChange) {
       el.appendChild(evDiv);
     }
   }
+  if (record.remove) deleteSection(el, record);
+}
+
+// Destructive action at the very bottom of the report, behind a confirmation dialog.
+function deleteSection(el, record) {
+  const section = document.createElement('div');
+  section.className = 'verticalSection delete-section';
+  const button = healthButton('raised button-delete');
+  button.textContent = 'Delete recording';
+  const note = document.createElement('p');
+  note.className = 'fieldDescription';
+  const recording = record.c && record.c.status === 'recording';
+  if (recording) {
+    button.disabled = true;
+    note.textContent = 'Stop the recording in Jellyfin\u2019s DVR before deleting it.';
+  } else {
+    note.textContent = 'Deletes the file from disk and removes it from Jellyfin, together with this report.';
+  }
+
+  button.addEventListener('click', () => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'rh-dialog';
+    dialog.setAttribute('aria-labelledby', 'rhDeleteTitle');
+    const title = document.createElement('h2');
+    title.id = 'rhDeleteTitle';
+    title.textContent = 'Delete recording?';
+    const what = document.createElement('p');
+    what.textContent = [record.title, record.dateLabel, record.sizeLabel].filter(Boolean).join(' \u00b7 ');
+    const warning = document.createElement('p');
+    warning.textContent = 'This permanently deletes the recording file from disk, its signal readings and its health report. Any queued analysis is cancelled. This can\u2019t be undone.';
+    const status = document.createElement('p');
+    status.className = 'fieldDescription';
+    status.setAttribute('role', 'status');
+    const actions = document.createElement('div');
+    actions.className = 'tools';
+    const cancel = healthButton('raised');
+    cancel.textContent = 'Cancel';
+    cancel.autofocus = true;
+    const confirm = healthButton('raised button-delete');
+    confirm.textContent = 'Delete';
+    cancel.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => dialog.remove());
+    confirm.addEventListener('click', () => {
+      cancel.disabled = confirm.disabled = true;
+      status.textContent = 'Deleting\u2026';
+      record.remove().then(() => {
+        dialog.close();
+        if (record.onDeleted) record.onDeleted();
+      }, () => {
+        status.textContent = 'Jellyfin could not delete this recording. Check that it still exists and that you can delete media.';
+        cancel.disabled = confirm.disabled = false;
+      });
+    });
+    actions.appendChild(cancel);
+    actions.appendChild(confirm);
+    [title, what, warning, status, actions].forEach(n => dialog.appendChild(n));
+    el.appendChild(dialog);
+    // Native dialogs default to black on white; match the active Jellyfin theme instead.
+    const colors = themeColors(el);
+    dialog.style.background = colors.background;
+    dialog.style.color = colors.ink;
+    dialog.showModal();
+    cancel.focus();
+  });
+
+  section.appendChild(button);
+  section.appendChild(note);
+  el.appendChild(section);
 }

@@ -84,7 +84,8 @@ with sync_playwright() as runner:
         'RecordingHealth/Captures/2/Transport': {seconds:[[5,0,3,0]], gaps:[[6,2.5]]},
         'RecordingHealth/Captures/2/Samples': [[0,95,90,100,3e6,0],[5,80,60,62,3e6,0],[6,null,null,null,null,2]]
       })[path],
-      ajax: async req => req.url === 'packets' ? window.__reports.packets : window.__reports.decode
+      ajax: async req => req.type === 'DELETE' ? ((window.__deleted = window.__deleted || []).push(req.url), '')
+        : req.url === 'packets' ? window.__reports.packets : window.__reports.decode
     }""")
     dashboard = ROOT / "dashboard.html"
     if not dashboard.exists():
@@ -197,6 +198,30 @@ with sync_playwright() as runner:
     back_to_list()
     assert rows.first.inner_text().startswith('show8.ts')
     assert rows.first.evaluate('el => document.activeElement === el')
+    # Delete from the report: confirmation dialog, Cancel by default, then Jellyfin's item delete.
+    keep = '{"path":"keep.ts","size":3,"duration_s":30,"minutes":1,"video_damaged_seconds":2,"audio_checked":true,"item_id":"%s","recorded_at":"2026-03-01T12:00:00Z"}' % ('c' * 32)
+    gone = '{"path":"gone.ts","size":4,"duration_s":30,"minutes":1,"video_damaged_seconds":2,"audio_checked":true,"item_id":"%s","recorded_at":"2026-03-02T12:00:00Z"}' % ('d' * 32)
+    live = [{'capture_id': 9, 'item_id': 'e' * 32, 'path': 'rec.ts', 'size': None, 'title': 'Still recording', 'channel': '3.1',
+             'started_at': '2026-03-03T12:00:00Z', 'ended_at': None, 'status': 'recording', 'tuner': 'tuner0', 'seconds': 20,
+             'samples': 1, 'coverage': 1, 'min_strength': 80, 'min_quality': 60, 'min_symbol': 62, 'symbol_dips': 1}]
+    load(page, keep + '\n' + gone, captures=live)
+    delete = page.locator('[data-rh=detail] .delete-section button')
+    dialog = page.locator('dialog.rh-dialog')
+    rows.filter(has_text='gone.ts').click()
+    delete.click()
+    assert dialog.is_visible() and 'gone.ts' in dialog.inner_text()
+    assert page.evaluate("document.activeElement.textContent") == 'Cancel'
+    page.keyboard.press('Escape')
+    dialog.wait_for(state='detached')
+    delete.click()
+    dialog.get_by_text('Delete', exact=True).click()
+    listing.wait_for(state='visible')
+    assert page.evaluate('window.__deleted') == ['Items/' + 'd' * 32]
+    assert rows.filter(has_text='gone.ts').count() == 0 and rows.filter(has_text='keep.ts').count() == 1, rows.all_inner_texts()
+    assert page.locator('[data-rh=status]').inner_text() == 'Deleted gone.ts.'
+    rows.filter(has_text='Still recording').click()
+    assert delete.is_disabled() and 'Stop the recording' in page.locator('.delete-section').inner_text()
+    back_to_list()
     assert not errors, errors
     print("Browser acceptance passed")
     browser.close()
