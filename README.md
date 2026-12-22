@@ -1,8 +1,8 @@
-# Recording Health · dashboard preview 0.2
+# Recording Health 0.4.0.0
 
 [![Plugin CI](https://github.com/quartarian/jellyfin-recording-quality/actions/workflows/ci.yml/badge.svg)](https://github.com/quartarian/jellyfin-recording-quality/actions/workflows/ci.yml)
 
-Jellyfin **10.11.6** server plugin for administrators. Open **Dashboard → Plugins → Recording Health**. Everything on the dashboard is read-only.
+Jellyfin **12.4** server plugin for administrators (.NET 10, Jellyfin FFmpeg 8.1). Open **Dashboard → Plugins → Recording Health** in Modern or Legacy.
 
 - **Live:** Jellyfin's in-progress DVR timers and current HDHomeRun readings from the configured tuners' `/status.json`. Devices must be reachable from the Jellyfin server. Idle tuners may only report their resource name.
 - **Archive:** browse SQLite reports newest first. Dates come from the DVR timer start, or Jellyfin's item creation time for imported recordings. Select a thumbnail or **View in Jellyfin** to open the original item. A green check means the completed checks detected no issues.
@@ -18,10 +18,11 @@ Jellyfin **10.11.6** server plugin for administrators. Open **Dashboard → Plug
 
 1. Extract `Jellyfin.Plugin.RecordingHealth.dll` to a new `RecordingHealth` subdirectory of the server's plugin directory (`/config/plugins/RecordingHealth/` in the official Docker image). Restart Jellyfin when the DVR is idle.
 2. Persistent reports come from `<Jellyfin data path>/recording-health/reports.db`. The plugin uses the SQLite provider bundled with Jellyfin.
+3. Existing configuration XML and schema v5 reports are reused directly. Keep a pre-upgrade Jellyfin backup for server rollback. Do not run the archive importer on an existing reports database.
 
 ## Migrate a 0.1 archive
 
-Use Python 3.10+ on the host with read access to the Jellyfin 10.11.6 catalog, timers, recordings and legacy scanner outputs. Set paths to match your mounts. In this example the scanner saw `/old/media`, Jellyfin sees `/media`, and the host sees `/srv/media`.
+Use Python 3.10+ on the host with read access to the Jellyfin 12.4 SQLite catalog, timers, recordings and legacy scanner outputs. Set paths to match your mounts. In this example the scanner saw `/old/media`, Jellyfin sees `/media`, and the host sees `/srv/media`. For recordings under Jellyfin's data directory, add `--server-data-root /config/data` (the server-side path) to expand `%AppDataPath%` catalog entries.
 
 ```sh
 python3 migrate.py --data /srv/jellyfin/config/data \
@@ -31,17 +32,18 @@ python3 migrate.py --data /srv/jellyfin/config/data \
 
 This dry run reads `dvr_results.jsonl` and/or `dvr_raw.jsonl`. It checks exact relative paths and byte sizes, skips `.d.ts` files and stops on unmatched files. Optional `--deletion-log FILE` excludes confirmed deletions using `{"deleted":[{"path":"/old/media/example.ts","size":123}]}`. After verifying the counts, repeat with `--output /srv/jellyfin/config/data/recording-health/reports.db`. The output must not exist. Run as the Jellyfin service user or give it ownership of the file and write access to the directory. Keep a rollback copy of the original snapshots outside the live folder.
 
-The catalog is opened read-only. The plugin database stores recording identity, date and source, per-scan metric summaries as JSON, and per-second damage rows. On a Jellyfin removal event, the plugin deletes the matching report and dependent rows only if the file is absent and the parent directory is present. Files removed while the plugin is offline or with their whole directory may require a fresh import. The plugin never deletes media.
+The catalog is opened read-only. Duplicate paths stop the import if they match a report. The monitor links a capture to the physical video's own ID, including alternate versions, and leaves conflicting identities for inspection. On removal, the plugin clears matching evidence only if the file is absent, its parent is accessible and no same-stem replacement exists. DVR Compression can transfer the report to the new MKV. Files removed offline or with their whole directory may require manual reconciliation. Confirmed dashboard deletes use Jellyfin's item deletion API.
 
 The server routes `GET /RecordingHealth/Tuners` and `GET /RecordingHealth/Reports?packets=false|true` require administrator privileges. The page contains no embedded credentials, machine addresses or library data.
 
 ## Build and verify
 
-From this folder with Python 3 and .NET SDK 9 or 10:
+From this folder with Python 3 and .NET SDK 10:
 
 ```sh
 python3 assemble.py
 dotnet build -c Release
+dotnet test tests/Unit
 ```
 
 `dashboard.html` also opens standalone. The browser test uses synthetic fixtures. From the repository root, with Docker running:
@@ -53,8 +55,9 @@ python3 -m venv .venv
 .venv/bin/python check.py
 .venv/bin/python tests/touch.py
 package=$(mktemp -d)
-cp bin/Release/net9.0/Jellyfin.Plugin.RecordingHealth.dll "$package/"
-python3 integration.py jellyfin/jellyfin:10.11.6 "$package"
+cp bin/Release/net10.0/Jellyfin.Plugin.RecordingHealth.dll "$package/"
+python3 integration.py jellyfin/jellyfin:12.4 "$package"
+.venv/bin/python tests/jellyfin_web.py jellyfin/jellyfin:12.4 "$package"
 ```
 
 GitHub Actions builds the plugin and runs both suites on pushes and pull requests, or manually from **Actions → Plugin CI**. The browser suite exercises report browsing and graph controls. The integration suite loads the built DLL into a disposable, network-isolated Jellyfin container and verifies the admin page, data endpoints and authentication. No existing server, credentials, media or tuner is required. Download the `RecordingHealth` artifact from a successful workflow run for manual installation.

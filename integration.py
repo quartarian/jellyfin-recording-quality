@@ -19,7 +19,8 @@ def migration_fixture():
         }]))
         with sqlite3.connect(root / 'jellyfin.db') as catalog:
             catalog.execute('CREATE TABLE BaseItems(Id TEXT, Path TEXT, DateCreated TEXT)')
-            catalog.execute('INSERT INTO BaseItems VALUES(?,?,?)', ('a'*32,'/media/sample.ts','2026-01-02 00:00:00'))
+            catalog.execute('INSERT INTO BaseItems VALUES(?,?,?)',
+                            ('AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA','%AppDataPath%/sample.ts','2026-01-02 00:00:00'))
         catalog.close()
         (root / 'sample.ts').write_bytes(b'test')
         decode = dict(path='/old/sample.ts', size=4, duration_s=30, damage_map=[[7,3,1,0,0]],
@@ -27,8 +28,17 @@ def migration_fixture():
         deleted = dict(decode, path='/old/gone.ts')
         (root / 'dvr_results.jsonl').write_text(json.dumps(decode)+'\n'+json.dumps(deleted))
         (root / 'dvr_raw.jsonl').write_text(json.dumps(dict(path=decode['path'], bytes=4, packets=20, duration_s=30)))
-        rows = collect(root, root, Path('/old'), root, Path('/media'), {(deleted['path'],4)})
+        rows = collect(root, root, Path('/old'), root, Path('/media'), {(deleted['path'],4)}, Path('/media'))
         assert len(rows) == 1
+        with sqlite3.connect(root / 'jellyfin.db') as catalog:
+            catalog.execute('INSERT INTO BaseItems VALUES(?,?,?)', ('b'*32, '/media/sample.ts', '2026-01-02'))
+        catalog.close()
+        try:
+            collect(root, root, Path('/old'), root, Path('/media'), {(deleted['path'],4)}, Path('/media'))
+        except ValueError as error:
+            assert 'Unmatched items' in str(error)
+        else:
+            raise AssertionError('Imported a path with two library identities')
         output = root / 'reports.db'
         build(output, rows)
         payload = output.read_bytes()
@@ -44,7 +54,7 @@ def run(*args):
     return subprocess.check_output(['docker', *args], text=True).strip()
 
 container = run('run','-d','--rm','--network','none',
-                '-v',f'{sys.argv[2]}:/package:ro',
+                '-v',f'{Path(sys.argv[2]).resolve()}:/package:ro',
                 '--tmpfs','/cache','--tmpfs','/config/data',
                 '--entrypoint','/bin/sh',sys.argv[1],'-c',
                 'mkdir -p /config/plugins/RecordingHealth && cp /package/*.dll /config/plugins/RecordingHealth/ && exec /jellyfin/jellyfin')
@@ -53,13 +63,16 @@ def execute(*args):
 
 token = ''
 def api(route, payload=None, code=False, method=None):
-    headers = f'MediaBrowser Client="HealthTest", Device="Test", DeviceId="local", Version="1", Token="{token}"'
+    headers = 'MediaBrowser Client="HealthTest", Device="Test", DeviceId="local", Version="1"'
+    if token:
+        headers += f', Token="{token}"'
     opts = ['-o','/dev/null','-w','%{http_code}'] if code else ['-f']
     if payload is not None:
         opts.extend(['-H','Content-Type: application/json','-d',json.dumps(payload)])
     if method:
         opts.extend(['-X',method])
-    return execute('curl','-s','--max-time','5','-H','Authorization: '+headers,*opts,'http://127.0.0.1:8096/'+route)
+    return execute('curl','-s','--max-time','120' if route.startswith('Library/') else '5',
+                   '-H','Authorization: '+headers,*opts,'http://127.0.0.1:8096/'+route)
 
 try:
     for attempt in range(45):
@@ -76,13 +89,16 @@ try:
     api('Startup/User')
     api('Startup/User',dict(Name='tester',Password=password))
     api('Startup/Complete',{})
+    assert api('Startup/User', code=True) in ('401', '403')
+    assert json.loads(api('System/Info/Public'))['Version'].startswith('12.4.')
+    assert 'ffmpeg version 8.1' in execute('/usr/lib/jellyfin-ffmpeg/ffmpeg', '-version')
     for path in ['Reports', 'Tuners']:
         assert api('RecordingHealth/'+path,code=True) in ('401','403')
     token=json.loads(api('Users/AuthenticateByName',dict(Username='tester',Pw=password)))['AccessToken']
     assert 'RecordingHealthPage' in api('web/ConfigurationPage?name=RecordingHealth')
     assert api('RecordingHealth/Reports',code=True)=='204'
     execute('mkdir','-p','/config/data/recording-health')
-    # The collector creates an empty v2 database on startup.
+    # The collector creates an empty v5 database on startup.
     assert json.loads(api('RecordingHealth/Captures'))==[]
     execute('sh','-c','rm -f /config/data/recording-health/reports.db*')
     subprocess.run(['docker','exec','-i',container,'sh','-c','cat > /config/data/recording-health/reports.db'],

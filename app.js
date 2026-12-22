@@ -42,6 +42,14 @@ function initHealth(root, api) {
 
   // Start playback at a recording second via Jellyfin's session remote-control API.
   // A null target means this browser's own session.
+  function thisBrowser(session) {
+    // 12.4's createApiClient encodes the header parameters; Sessions can return
+    // the decoded device ID (notably for IDs containing base64 padding).
+    const id = api.deviceId();
+    if (session.DeviceId === id) return true;
+    try { return session.DeviceId === decodeURIComponent(id); }
+    catch { return false; }
+  }
   function controllableSessions() {
     return api.getJSON(api.getUrl('Sessions', {controllableByUserId: api.getCurrentUserId(), activeWithinSeconds: 960}))
       .then(list => (Array.isArray(list) ? list : []).filter(s => s.SupportsRemoteControl !== false));
@@ -49,10 +57,10 @@ function initHealth(root, api) {
   function mediaPlayer(itemId) {
     return {
       targets: () => controllableSessions().then(list => list
-        .filter(s => s.DeviceId !== api.deviceId())
+        .filter(s => !thisBrowser(s))
         .map(s => ({id: s.Id, name: (s.DeviceName || s.Client || 'Device') + (s.Client ? ' · ' + s.Client : '')}))),
       play: (target, seconds) => (target ? Promise.resolve(target) : controllableSessions().then(list => {
-        const own = list.find(s => s.DeviceId === api.deviceId());
+        const own = list.find(thisBrowser);
         if (!own) throw new Error('This browser has no controllable session');
         return own.Id;
       })).then(id => api.ajax({type: 'POST', url: api.getUrl('Sessions/' + id + '/Playing', {
@@ -524,10 +532,11 @@ function initHealth(root, api) {
     route = null;
     stopPolling();
     archiveGen++;
+    reportGen++;
   }
 
-  root.addEventListener('pageshow', onPageshow);
-  root.addEventListener('pagehide', onPagehide);
+  root.addEventListener('viewshow', onPageshow);
+  root.addEventListener('viewhide', onPagehide);
 
   var refreshBtn = $('refresh');
   if (refreshBtn) {

@@ -90,31 +90,37 @@ internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths
     internal static bool ReplacementExists(string file)
     {
         var stem = Path.Combine(Path.GetDirectoryName(file)!, Path.GetFileNameWithoutExtension(file));
-        return new[] { ".mkv", ".mp4", ".m4v" }.Any(ext => File.Exists(stem + ext));
+        return new[] { ".ts", ".mkv", ".mp4", ".m4v" }.Any(ext => File.Exists(stem + ext));
     }
 
     private void Removed(object? sender, ItemChangeEventArgs args)
     {
         var item = args.Item;
-        if (item?.Path is not string file || !file.EndsWith(".ts", StringComparison.OrdinalIgnoreCase)) return;
+        if (item?.Path is not string file ||
+            !(file.EndsWith(".ts", StringComparison.OrdinalIgnoreCase) ||
+              file.EndsWith(".mkv", StringComparison.OrdinalIgnoreCase))) return;
         try
         {
-            // Never keep analyzing a file that left the library.
-            monitor.CancelAnalysis(item.Id.ToString("N"));
-            // Reindexing or an inaccessible parent is not evidence of deletion.
+            // v12 can remove a catalog row during a version regroup. It need not
+            // mean that the physical recording (or its analysis job) was deleted.
             if (File.Exists(file) || !Directory.Exists(Path.GetDirectoryName(file))) return;
+            monitor.CancelAnalysis(item.Id.ToString("N"));
             // A post-processor or compression may have replaced the .ts with a converted file.
             // That isn't a deletion: keep the evidence so it can follow the new file.
             if (ReplacementExists(file)) return;
             using var db = ReportStore.Open(paths, writable: true);
             if (db is null) return;
+            using var tx = db.BeginTransaction();
             using var cmd = db.CreateCommand();
+            cmd.Transaction = tx;
             cmd.CommandText = "DELETE FROM recordings WHERE item_id=$id AND path=$path;" +
-                "DELETE FROM jobs WHERE item_id=$id;" +
-                "DELETE FROM captures WHERE path=$path AND status <> 'recording';";
+                "DELETE FROM jobs WHERE item_id=$id AND path=$path;" +
+                "DELETE FROM captures WHERE path=$path AND (item_id IS NULL OR item_id=$id) AND status <> 'recording';";
             cmd.Parameters.AddWithValue("$id", item.Id.ToString("N"));
             cmd.Parameters.AddWithValue("$path", file);
+            if (File.Exists(file) || !Directory.Exists(Path.GetDirectoryName(file)) || ReplacementExists(file)) return;
             cmd.ExecuteNonQuery();
+            tx.Commit();
         }
         catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
         {

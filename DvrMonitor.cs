@@ -1,6 +1,7 @@
 using System.Globalization;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller.Configuration;
+using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.LiveTv;
 using MediaBrowser.Model.LiveTv;
@@ -236,8 +237,7 @@ internal sealed partial class DvrMonitor(
     private Active Start(TimerInfoDto timer, string path, DateTime now)
     {
         string? number = null, name = timer.ChannelName;
-        if (Guid.TryParse(timer.ChannelId.ToString(), out var channelId)
-            && library.GetItemById(channelId) is LiveTvChannel channel)
+        if (timer.ChannelId != Guid.Empty && library.GetItemById(timer.ChannelId) is LiveTvChannel channel)
         {
             number = channel.Number;
             name ??= channel.Name;
@@ -372,15 +372,25 @@ internal sealed partial class DvrMonitor(
 
         foreach (var (id, path, started) in pending)
         {
-            if (library.FindByPath(path, false) is not { } item || !File.Exists(path)) continue;
+            // FindByPath hides alternate versions. Link only the physical file's
+            // own row, never its presentation group's primary or an ambiguous ID.
+            var matches = library.GetItemList(new InternalItemsQuery
+            {
+                Path = path, IsFolder = false, Limit = 2, GroupByPresentationUniqueKey = false,
+                IncludeAlternateVersions = true, IncludeOwnedItems = true
+            });
+            if (matches.Count != 1 || matches[0] is not Video item || item.Path != path ||
+                item.Id == Guid.Empty || !File.Exists(path)) continue;
             var itemId = item.Id.ToString("N");
             using var tx = db.BeginTransaction();
             using var cmd = db.CreateCommand();
             cmd.Transaction = tx;
             cmd.CommandText = """
-                UPDATE captures SET item_id=$item, size=$size WHERE capture_id=$id;
-                DELETE FROM recordings WHERE path=$path AND item_id <> $item;
-                INSERT INTO recordings VALUES($item, $path, $size, $started, 'dvr')
+                UPDATE captures SET item_id=$item, size=$size
+                WHERE capture_id=$id AND path=$path AND item_id IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM recordings WHERE (path=$path AND item_id<>$item)
+                      OR (item_id=$item AND path<>$path));
+                INSERT INTO recordings SELECT $item, $path, $size, $started, 'dvr' WHERE changes()=1
                 ON CONFLICT(item_id) DO UPDATE SET path=excluded.path, size=excluded.size,
                   recorded_at=excluded.recorded_at, date_source='dvr';
                 """;

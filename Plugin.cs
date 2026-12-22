@@ -46,7 +46,7 @@ public sealed class Plugin : BasePlugin<HealthConfig>, IHasWebPages
 
 [ApiController]
 [Route("RecordingHealth")]
-[Authorize(Policy = "RequiresElevation")]
+[Authorize(Policy = MediaBrowser.Common.Api.Policies.RequiresElevation)]
 public sealed class RecordingHealthController : ControllerBase
 {
     private static readonly HttpClient _httpClient = CreateHttpClient();

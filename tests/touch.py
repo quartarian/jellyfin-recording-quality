@@ -23,7 +23,7 @@ with sync_playwright() as runner:
     # as an argument, never interpolated into the script.
     page.evaluate("(args) => { window.__reports = { decode: args[0], packets: args[1] }; window.__captures = args[2]; }",
                   [(root / 'tests/fixtures/synthetic_decode.jsonl').read_text(), '', []])
-    page.locator('#RecordingHealthPage').dispatch_event('pageshow')
+    page.locator('#RecordingHealthPage').dispatch_event('viewshow')
     page.locator('[data-rh=list] button').first.tap()
     assert '25 of 60 minutes' in page.locator('[data-rh=detail]').inner_text()
     page.locator('.events button').first.tap()

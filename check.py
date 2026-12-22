@@ -92,7 +92,7 @@ with sync_playwright() as runner:
         subprocess.run([sys.executable, "assemble.py"], cwd=ROOT, check=True)
     page.goto(dashboard.resolve().as_uri())
     page.evaluate("history.replaceState({ key: 'jellyfin', idx: 7 }, '')")
-    page.locator("#RecordingHealthPage").dispatch_event("pageshow")
+    page.locator("#RecordingHealthPage").dispatch_event("viewshow")
     page.set_default_timeout(3000)
     page.get_by_text("Test timer", exact=False).first.wait_for()
     assert '78' in page.locator('[data-rh=tuners]').inner_text()

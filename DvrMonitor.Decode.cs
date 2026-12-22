@@ -16,19 +16,13 @@ internal sealed partial class DvrMonitor
     private CancellationTokenSource? _decodeCancel;
     private string? _decodeItem;
 
-    /// <summary>Stops and forgets any analysis for a library item (deleted or removed recordings).</summary>
+    /// <summary>Stop the running decoder. Only a confirmed deletion should remove the stored job.</summary>
     public void CancelAnalysis(string itemId)
     {
         lock (_decodeLock)
         {
             if (_decodeItem == itemId) _decodeCancel?.Cancel();
         }
-
-        using var db = Db();
-        using var cmd = db.CreateCommand();
-        cmd.CommandText = "DELETE FROM jobs WHERE item_id=$id";
-        cmd.Parameters.AddWithValue("$id", itemId);
-        cmd.ExecuteNonQuery();
     }
 
     // Queue every linked DVR recording that has no decode result yet (new ones and missed ones).
@@ -83,11 +77,11 @@ internal sealed partial class DvrMonitor
         if (job is not { } j) return;
         if (!File.Exists(j.Path) || new FileInfo(j.Path).Length != j.Size)
         {
-            Finish(j.Id, "failed", "file changed or missing");
+            UpdateJob(j.Id, j.Item, "UPDATE jobs SET status='failed', error='file changed or missing', updated_at=$now WHERE job_id=$job");
             return;
         }
 
-        UpdateJob(j.Id, "UPDATE jobs SET status='running', attempts=attempts+1, updated_at=$now WHERE job_id=$job");
+        if (!UpdateJob(j.Id, j.Item, "UPDATE jobs SET status='running', attempts=attempts+1, updated_at=$now WHERE job_id=$job")) return;
         var cancel = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
         lock (_decodeLock)
         {
@@ -109,12 +103,12 @@ internal sealed partial class DvrMonitor
         catch (OperationCanceledException)
         {
             // Shutdown leaves the job queued; deletion already removed it.
-            if (stopping.IsCancellationRequested) UpdateJob(job, "UPDATE jobs SET status='queued', attempts=attempts-1, updated_at=$now WHERE job_id=$job");
+            if (stopping.IsCancellationRequested) UpdateJob(job, item, "UPDATE jobs SET status='queued', attempts=attempts-1, updated_at=$now WHERE job_id=$job");
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception or SqliteException)
         {
             logger.LogWarning(ex, "Recording Health analysis failed for {Path}", path);
-            UpdateJob(job, "UPDATE jobs SET status=CASE WHEN attempts >= " + MaxAttempts + " THEN 'failed' ELSE 'queued' END, error=$error, updated_at=$now WHERE job_id=$job",
+            UpdateJob(job, item, "UPDATE jobs SET status=CASE WHEN attempts >= " + MaxAttempts + " THEN 'failed' ELSE 'queued' END, error=$error, updated_at=$now WHERE job_id=$job",
                 ("$error", ex.Message));
         }
         finally
@@ -144,12 +138,13 @@ internal sealed partial class DvrMonitor
             cmd.ExecuteNonQuery();
         }
 
-        // The job may have been cancelled by a deletion while decoding.
+        // A deletion or DVR Compression hand-off may have changed the job's identity.
         using (var check = db.CreateCommand())
         {
             check.Transaction = tx;
-            check.CommandText = "SELECT count(*) FROM jobs j JOIN recordings r ON r.item_id = j.item_id WHERE j.job_id=$job";
+            check.CommandText = "SELECT count(*) FROM jobs j JOIN recordings r ON r.item_id = j.item_id WHERE j.job_id=$job AND j.item_id=$item";
             check.Parameters.AddWithValue("$job", job);
+            check.Parameters.AddWithValue("$item", item);
             if (Convert.ToInt64(check.ExecuteScalar(), CultureInfo.InvariantCulture) == 0) return;
         }
 
@@ -165,17 +160,15 @@ internal sealed partial class DvrMonitor
         tx.Commit();
     }
 
-    private void Finish(long job, string status, string error) =>
-        UpdateJob(job, "UPDATE jobs SET status=$status, error=$error, updated_at=$now WHERE job_id=$job", ("$status", status), ("$error", error));
-
-    private void UpdateJob(long job, string sql, params (string Name, object Value)[] args)
+    private bool UpdateJob(long job, string item, string sql, params (string Name, object Value)[] args)
     {
         using var db = Db();
         using var cmd = db.CreateCommand();
-        cmd.CommandText = sql;
+        cmd.CommandText = sql + " AND item_id=$item";
+        cmd.Parameters.AddWithValue("$item", item);
         cmd.Parameters.AddWithValue("$job", job);
         cmd.Parameters.AddWithValue("$now", Iso(DateTime.UtcNow));
         foreach (var (name, value) in args) cmd.Parameters.AddWithValue(name, value);
-        cmd.ExecuteNonQuery();
+        return cmd.ExecuteNonQuery() == 1;
     }
 }

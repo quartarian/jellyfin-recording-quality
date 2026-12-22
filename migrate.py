@@ -75,10 +75,16 @@ def build(output, rows):
         tmp.unlink(missing_ok=True)
 
 
-def collect(data, archive, old_root, host_root, library_root, deleted):
+def collect(data, archive, old_root, host_root, library_root, deleted, server_data_root=None):
+    # ApplicationHost.ReverseVirtualPath uses this prefix inside the server's
+    # DataPath. The host's --data mount need not have the same absolute name.
+    items = {}
     with closing(sqlite3.connect((data / "jellyfin.db").resolve().as_uri() + "?mode=ro", uri=True)) as db:
-        items = {path: (uuid.UUID(item).hex, created) for item, path, created in db.execute(
-            "SELECT Id, Path, DateCreated FROM BaseItems WHERE Path LIKE '%.ts'")}
+        for item, path, created in db.execute("SELECT Id, Path, DateCreated FROM BaseItems WHERE Path LIKE '%.ts'"):
+            if server_data_root and path.startswith('%AppDataPath%/'):
+                path = str(server_data_root / path.removeprefix('%AppDataPath%/'))
+            # A catalog refresh may temporarily leave multiple IDs at one path.
+            items[path] = None if path in items else (uuid.UUID(item).hex, created)
     timer_file = data / "livetv/timers.json"
     timers = json.loads(timer_file.read_text()) if timer_file.exists() else []
     starts = {t["RecordingPath"]: t["StartDate"] for t in timers
@@ -108,7 +114,7 @@ def collect(data, archive, old_root, host_root, library_root, deleted):
             raise ValueError("Invalid relative path")
         path = str(library_root / relative)
         file = host_root / relative
-        if path not in items or not file.is_file() or file.stat().st_size != size:
+        if not items.get(path) or not file.is_file() or file.stat().st_size != size:
             counts["unmatched"] += 1
             continue
         item, created = items[path]
@@ -124,6 +130,7 @@ def collect(data, archive, old_root, host_root, library_root, deleted):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True, help="Jellyfin data directory containing jellyfin.db")
+    parser.add_argument("--server-data-root", type=PurePosixPath, help="Same directory inside Jellyfin, e.g. /config/data")
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--scan-root", type=PurePosixPath, required=True)
     parser.add_argument("--media-root", type=Path, required=True)
@@ -134,6 +141,6 @@ if __name__ == "__main__":
     deleted = set()
     if args.deletion_log:
         deleted = {(r["path"], r["size"]) for r in json.loads(args.deletion_log.read_text())["deleted"]}
-    rows = collect(args.data, args.archive, args.scan_root, args.media_root, args.library_root, deleted)
+    rows = collect(args.data, args.archive, args.scan_root, args.media_root, args.library_root, deleted, args.server_data_root)
     if args.output:
         build(args.output, rows)
