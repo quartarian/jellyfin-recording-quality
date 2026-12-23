@@ -112,8 +112,9 @@ try:
     # Reading upgrades the migrated v1 database in place; then exercise the capture endpoints.
     assert json.loads(api('RecordingHealth/Captures'))==[]
     # A finished DVR recording, linked to a library item but not analyzed yet: damaged mid-file.
-    media = '/config/data/rh/new.ts'
-    execute('mkdir','-p','/config/data/rh')
+    # Alone in its show folder in a mixed library: Jellyfin 12 treats the folder as one item.
+    media = '/config/data/rh/New Show/New Show 2026_01_02_00_00_00.ts'
+    execute('mkdir','-p','/config/data/rh/New Show','/config/data/rh/Another Show')
     execute('/usr/lib/jellyfin-ffmpeg/ffmpeg','-v','error','-f','lavfi','-i','testsrc2=size=720x480:rate=30000/1001',
             '-f','lavfi','-i','sine=frequency=440','-t','30','-c:v','mpeg2video','-b:v','6M','-g','15',
             '-c:a','ac3','-f','mpegts',media)
@@ -148,7 +149,7 @@ try:
     assert capture['transport']=={'state':'complete','tei':1,'continuity':2,'sync_losses':0,'gap_seconds':102.5,'position':10.0,'live':True}
     assert json.loads(api('RecordingHealth/Captures/4/Transport'))=={'seconds':[[1,1,2,0]],'gaps':[[3,102.5]]}
     # Put the recording in a real library so Jellyfin assigns it an item id.
-    api('Library/VirtualFolders?name=Recordings&collectionType=homevideos&refreshLibrary=true',
+    api('Library/VirtualFolders?name=Recordings&refreshLibrary=true',
         dict(LibraryOptions=dict(PathInfos=[dict(Path='/config/data/rh')])))
     # The monitor links it, scans packets and queues a full decode on its own.
     for attempt in range(90):
@@ -173,6 +174,8 @@ try:
         raise RuntimeError('Report survived deletion')
     assert media not in api('RecordingHealth/Reports')
     assert execute('sh','-c','test -e "$1" && echo present || echo gone','x',media) == 'gone'
+    # Deleting it took the whole folder along; the report must not outlive it.
+    assert execute('sh','-c','test -e "$1" && echo present || echo gone','x',str(Path(media).parent)) == 'gone'
     api('Users/New',dict(Name='viewer',Password=password))
     token=json.loads(api('Users/AuthenticateByName',dict(Username='viewer',Pw=password)))['AccessToken']
     for path in ['Reports','Tuners','Captures','Captures/4/Samples','Captures/4/Transport']:

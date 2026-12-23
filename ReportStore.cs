@@ -93,6 +93,22 @@ internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths
         return new[] { ".ts", ".mkv", ".mp4", ".m4v" }.Any(ext => File.Exists(stem + ext));
     }
 
+    // Deleting the only recording in a show folder removes the folder too. A missing folder still
+    // counts as deleted when its library root is there with other content; an unmounted or empty
+    // root does not.
+    internal static bool Deleted(string file, IEnumerable<string> roots)
+    {
+        if (File.Exists(file)) return false;
+        if (Directory.Exists(Path.GetDirectoryName(file))) return true;
+        return roots.Any(root =>
+        {
+            var relative = Path.GetRelativePath(root, file);
+            return !Path.IsPathRooted(relative) && relative != ".." &&
+                !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) &&
+                Directory.Exists(root) && Directory.EnumerateFileSystemEntries(root).Any();
+        });
+    }
+
     private void Removed(object? sender, ItemChangeEventArgs args)
     {
         var item = args.Item;
@@ -103,7 +119,8 @@ internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths
         {
             // v12 can remove a catalog row during a version regroup. It need not
             // mean that the physical recording (or its analysis job) was deleted.
-            if (File.Exists(file) || !Directory.Exists(Path.GetDirectoryName(file))) return;
+            var roots = library.GetVirtualFolders().SelectMany(f => f.Locations ?? []).ToArray();
+            if (!Deleted(file, roots)) return;
             monitor.CancelAnalysis(item.Id.ToString("N"));
             // A post-processor or compression may have replaced the .ts with a converted file.
             // That isn't a deletion: keep the evidence so it can follow the new file.
@@ -118,7 +135,7 @@ internal sealed class RemovalListener(ILibraryManager library, IApplicationPaths
                 "DELETE FROM captures WHERE path=$path AND (item_id IS NULL OR item_id=$id) AND status <> 'recording';";
             cmd.Parameters.AddWithValue("$id", item.Id.ToString("N"));
             cmd.Parameters.AddWithValue("$path", file);
-            if (File.Exists(file) || !Directory.Exists(Path.GetDirectoryName(file)) || ReplacementExists(file)) return;
+            if (!Deleted(file, roots) || ReplacementExists(file)) return;
             cmd.ExecuteNonQuery();
             tx.Commit();
         }

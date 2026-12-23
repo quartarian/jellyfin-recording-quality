@@ -1,4 +1,4 @@
-# Recording Health 0.4.0.0
+# Recording Health 0.4.1.0
 
 [![Plugin CI](https://github.com/quartarian/jellyfin-recording-quality/actions/workflows/ci.yml/badge.svg)](https://github.com/quartarian/jellyfin-recording-quality/actions/workflows/ci.yml)
 
