@@ -25,9 +25,15 @@ browser_test = '''
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'Recording Health' in m.text else None)
         page.goto(base)
+        # The login page can show this button briefly, then open the form itself and hide it again.
         page.locator('#txtManualName:visible, #loginPage .btnManual:visible').first.wait_for()
-        if not page.locator('#txtManualName').is_visible():
-            page.locator('#loginPage .btnManual').click()
+        for _ in range(15):
+            if page.locator('#txtManualName').is_visible():
+                break
+            try:
+                page.locator('#loginPage .btnManual').click(timeout=1000)
+            except Exception:
+                pass
         page.locator('#txtManualName').fill('tester')
         page.locator('#txtManualPassword').fill(password)
         page.locator('#txtManualPassword').press('Enter')
